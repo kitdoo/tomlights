@@ -1,28 +1,80 @@
 <script setup>
-const config = useRuntimeConfig()
+import { assets, contacts } from '~/config/site.js'
 
-const { data: status, refresh, pending } = await useFetch('/api/status')
+const { t } = useI18n()
+const config = useRuntimeConfig()
+const requestURL = useRequestURL()
+const siteUrl = computed(() => config.public.siteUrl || requestURL.origin)
+const absolute = (path) => new URL(path, siteUrl.value).toString()
+
+const { data: catalog } = await useFetch('/api/products', { key: 'catalog-initial', default: () => ({ items: [], nextCursor: '' }) })
+
+// Structured data lists every variant as its own product ("Spot S · 20 W").
+const ldProducts = computed(() => (catalog.value?.items || []).flatMap((item) => {
+  if (!item.variants?.length) return [item]
+  return item.variants.map((v) => {
+    const values = (item.variantAxes || []).map((axis) => v.details?.find((d) => d.label === axis)?.value).filter(Boolean)
+    return { ...v, name: [v.name, ...values].join(' · ') }
+  })
+}))
+
+useSeoMeta({
+  title: t('meta.title'),
+  description: t('meta.description'),
+  ogTitle: t('meta.title'),
+  ogDescription: t('meta.description'),
+  ogType: 'website',
+  ogLocale: 'sr_RS',
+  ogImage: () => absolute(assets.hero),
+  twitterCard: 'summary_large_image',
+})
+
+useHead({
+  link: [{ rel: 'canonical', href: () => absolute('/') }],
+  script: [{
+    type: 'application/ld+json',
+    innerHTML: () => JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Store',
+          name: contacts.brand,
+          legalName: contacts.company,
+          url: absolute('/'),
+          image: absolute(assets.hero),
+          email: contacts.email,
+          telephone: contacts.phone.replace(/\s+/g, ''),
+          address: { '@type': 'PostalAddress', streetAddress: contacts.street, addressLocality: contacts.city, addressCountry: 'RS' },
+          sameAs: [contacts.instagramUrl],
+        },
+        ...ldProducts.value.map((p) => ({
+          '@type': 'Product',
+          name: p.name,
+          url: absolute(`/proizvodi/${p.slug}`),
+          description: p.shortDescription || undefined,
+          sku: p.sku || undefined,
+          image: (p.images || []).map((img) => absolute(img.path)),
+          brand: { '@type': 'Brand', name: contacts.brand },
+          ...(p.priceAmount && !p.priceOnRequest
+            ? { offers: { '@type': 'Offer', priceCurrency: 'RSD', price: (Number(p.priceAmount) / 100).toFixed(2), availability: 'https://schema.org/InStock', url: absolute(`/proizvodi/${p.slug}`) } }
+            : {}),
+        })),
+      ],
+    }),
+  }],
+})
 </script>
 
 <template>
-  <main>
-    <h1>{{ config.public.appName }}</h1>
-
-    <section class="panel">
-      <h2>Connections</h2>
-      <div class="row">
-        <span>Web (Nuxt)</span>
-        <span :class="status?.web.ok ? 'ok' : 'bad'">{{ status?.web.ok ? 'OK' : '—' }}</span>
-      </div>
-      <div class="row">
-        <span>Backend gRPC</span>
-        <span :class="status?.grpc.ok ? 'ok' : 'bad'">{{ status?.grpc.status }}</span>
-      </div>
-      <div class="row">
-        <span>Backend HTTP + MongoDB</span>
-        <span :class="status?.http.ok ? 'ok' : 'bad'">{{ status?.http.status }}</span>
-      </div>
-      <button :disabled="pending" @click="refresh()">Refresh</button>
-    </section>
-  </main>
+  <div>
+    <StickyBar />
+    <main>
+      <HeroSection />
+      <SistemSection />
+      <AdvantagesSection />
+      <KatalogSection :initial="catalog" />
+      <OrderSection />
+    </main>
+    <SiteFooter />
+  </div>
 </template>

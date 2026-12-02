@@ -1,0 +1,958 @@
+{
+  "meta": {
+    "title": "Magnetna šinska rasveta {'|'} TOM lights Novi Sad",
+    "description": "Magnetna šinska rasveta TOM lights: pametne LED svetiljke 2700–6000 K, ugradna, nadgradna i visilica montaža, garancija 24 meseca."
+  },
+  "nav": {
+    "katalog": "Katalog",
+    "order": "Kako naručiti",
+    "kontakt": "Kontakt",
+    "menu": "Meni",
+    "close": "Zatvori",
+    "scrollDown": "Pomerite nadole",
+    "home": "Početna"
+  },
+  "hero": {
+    "title": "Magnetna šinska rasveta",
+    "imageAlt": "Enterijer osvetljen magnetnom šinskom rasvetom"
+  },
+  "sistem": {
+    "heading": "Magnetna šinska rasveta — svetlo koje se prilagođava vama",
+    "text": "Magnetna šinska rasveta je moderan sistem osvetljenja u kome se svetiljke magnetom pričvršćuju za tanku šinu i slobodno pomeraju duž nje, bez alata i bez novog povezivanja. Jedna šina napaja ceo sistem, a vi birate kombinaciju svetiljki koja odgovara vašem prostoru. Šina se može ugraditi u plafon, montirati nadgradno ili spustiti na sajlama, pa se uklapa u stan, poslovni prostor ili lokal. Sve svetiljke su pametne: jačinu i boju svetla, od tople 2700 K do hladne 6000 K, podešavate iz aplikacije na telefonu. Raspored menjate kad god poželite — svetiljku dodate, pomerite ili zamenite za nekoliko sekundi.",
+    "images": {
+      "1": "Set od tri svetiljke u enterijeru",
+      "2": "Sve komponente sistema na jednoj slici",
+      "3": "Vrste montaže: ugradna, nadgradna i visilica",
+      "4": "Set sa aplikacijom za pametnu kuću na telefonu"
+    },
+    "open": "Otvori sliku",
+    "prev": "Prethodna slika",
+    "next": "Sledeća slika"
+  },
+  "advantages": {
+    "items": {
+      "smart": {
+        "fact": "Smart svetlo",
+        "text": "Podesite scene, rasporede i uključivanje na daljinu — po vašoj meri."
+      },
+      "custom": {
+        "fact": "2700–6000 K",
+        "text": "Od toplog do hladnog svetla u jednoj svetiljci, uz podešavanje jačine."
+      },
+      "safe": {
+        "fact": "24 meseca",
+        "text": "Garancija na sve proizvode, od dana kupovine."
+      }
+    }
+  },
+  "katalog": {
+    "categories": {
+      "all": "Sve",
+      "PRODUCT_CATEGORY_LIGHTS": "Svetiljke",
+      "PRODUCT_CATEGORY_TRACKS": "Šine",
+      "PRODUCT_CATEGORY_CONTROL": "Kontrolni blokovi",
+      "PRODUCT_CATEGORY_MORE": "Ugradne svetiljke",
+      "PRODUCT_CATEGORY_OTHER": "Oprema za šine"
+    },
+    "loadMore": "Učitaj još",
+    "empty": "Trenutno nema proizvoda u ovoj kategoriji.",
+    "error": "Katalog trenutno nije dostupan. Pokušajte ponovo.",
+    "priceOnRequest": "Cena na upit",
+    "lowest30d": "Najniža cena u poslednjih 30 dana: {price}",
+    "imageOf": "Slika {n} od {total}"
+  },
+  "product": {
+    "from": "od",
+    "upTo": "do",
+    "more": "Detaljnije",
+    "variantCount": "Varijante: {n}",
+    "breadcrumbs": "Putanja",
+    "zoom": "Uvećaj sliku",
+    "specs": "Tehničke karakteristike",
+    "documents": "Dokumentacija",
+    "documentsLead": "Katalog sa cenovnikom za specifikacije i ponude i opis sistema.",
+    "catalogPdf": "Katalog sa cenama (PDF)",
+    "aboutSystem": "O sistemu",
+    "requestQuote": "Zatražite ponudu",
+    "quoteHint": "Proizvod se dodaje u formular za upit. Za savet ili ponudu za ceo prostor pozovite nas:"
+  },
+  "order": {
+    "heading": "Kako naručiti",
+    "lead": "Ne prodajemo preko online kase — svaku porudžbinu dogovaramo pojedinačno, da biste dobili tačno ono što vašem prostoru treba, po proverenoj ceni i sa realnim rokom isporuke.",
+    "steps": [
+      {
+        "title": "Izaberite proizvode",
+        "text": "U katalogu izaberite varijantu (snagu, boju…) i dugmetom „U upit” dodajte proizvod u mejl ispod — ili ih izaberite direktno u formularu."
+      },
+      {
+        "title": "Pošaljite mejl",
+        "text": "Formular ispod je mejl koji stiže direktno nama. Upišite količine i ukratko opišite projekat — plan, fotografije ili dimenzije prostora pomažu."
+      },
+      {
+        "title": "Povratni poziv",
+        "text": "Javljamo vam se telefonom ili mejlom najkasnije sledećeg radnog dana."
+      },
+      {
+        "title": "Proračun i ponuda",
+        "text": "Računamo šine, svetiljke, napajanja i kontrolne blokove, pravimo raspored svetla i šaljemo ponudu sa cenama, dostupnošću i rokom isporuke."
+      },
+      {
+        "title": "Plaćanje",
+        "text": "Po predračunu: avans 50 %, ostatak pre isporuke."
+      },
+      {
+        "title": "Isporuka",
+        "text": "Kurirskom službom širom Srbije: do 5 radnih dana za robu na stanju, 4–6 nedelja za robu po porudžbini."
+      }
+    ]
+  },
+  "inquiry": {
+    "greeting": "Zdravo! 👋 Pišite nam o vašem projektu.",
+    "greetingText": "Ovo je mejl koji stiže direktno nama na {email}. Izaberite proizvode i količine, a ponudu sa cenom, dostupnošću i rokom isporuke šaljemo na vaš mejl.",
+    "mailTitle": "Nova poruka",
+    "mailTo": "Za: ",
+    "emailHint": "na ovu adresu šaljemo ponudu",
+    "email": "Email",
+    "phone": "Telefon",
+    "name": "Ime",
+    "products": "Proizvodi",
+    "productsHint": "Dodajte proizvode dugmetom „Dodaj proizvode” ili „U upit” na kartici u katalogu, pa upišite količinu, npr. „20 m” ili „10 kom.”.",
+    "quantityPlaceholder": "Količina, npr. 10 kom.",
+    "quantityLabel": "Količina za proizvod {n}",
+    "addProducts": "Dodaj proizvode",
+    "pickerTitle": "Izaberite proizvode",
+    "pickerSearch": "Pretraga po nazivu ili šifri",
+    "pickerLoading": "Učitavanje kataloga…",
+    "pickerEmpty": "Nema proizvoda za ovu pretragu.",
+    "selectedCount": "Izabrano: {n}",
+    "cancel": "Otkaži",
+    "addSelected": "Dodaj u upit ({n})",
+    "addToForm": "U upit",
+    "addLabel": "Dodaj {name} u upit",
+    "inForm": "U upitu",
+    "added": "Dodato u upit",
+    "alreadyAdded": "Već je u upitu",
+    "goToForm": "Na formular",
+    "removeRow": "Ukloni proizvod {n}",
+    "message": "Poruka",
+    "messagePlaceholder": "Prostor, dimenzije, rok, pitanja…",
+    "send": "Pošalji mejl",
+    "orCall": "Radije biste razgovarali? Pozovite",
+    "privacy": "Podatke koristimo samo da bismo vam odgovorili na upit.",
+    "sentLead": "Hvala! Primili smo vaš upit.",
+    "sentText": "Javićemo vam se sa ponudom najkasnije sledećeg radnog dana.",
+    "sendAnother": "Pošaljite još jedan upit",
+    "errors": {
+      "emailRequired": "Upišite email adresu.",
+      "emailInvalid": "Proverite email adresu.",
+      "skuRequired": "Upišite šifru proizvoda ili uklonite red.",
+      "itemsRequired": "Dodajte bar jedan proizvod.",
+      "itemsTooMany": "Najviše 50 proizvoda u jednom upitu.",
+      "tooLong": "Tekst je predugačak.",
+      "rateLimited": "Poslali ste više upita za kratko vreme. Pokušajte ponovo kasnije ili nam pišite na {email}.",
+      "unavailable": "Slanje trenutno nije moguće. Pišite nam na {email} ili nas pozovite.",
+      "invalid": "Proverite email adresu i šifre proizvoda.",
+      "generic": "Upit nije poslat. Pokušajte ponovo ili nam pišite na {email}.",
+      "nameRequired": "Upišite ime.",
+      "phoneRequired": "Upišite broj telefona."
+    },
+    "privacyLink": "Politika privatnosti"
+  },
+  "footer": {
+    "instagram": "Instagram",
+    "copyright": "© {year} Tom Studio 021 doo",
+    "admin": "Prijava za administratore",
+    "copyEmail": "Kopiraj mejl {email}",
+    "emailCopied": "Mejl je kopiran",
+    "links": "Informacije",
+    "about": "O sistemu",
+    "catalogPdf": "Katalog PDF"
+  },
+  "admin": {
+    "title": "TOM lights administracija",
+    "nav": {
+      "products": "Proizvodi",
+      "orders": "Prodaja",
+      "logout": "Odjava",
+      "site": "Sajt"
+    },
+    "login": {
+      "title": "Prijava",
+      "username": "Korisničko ime",
+      "password": "Lozinka",
+      "submit": "Prijavi se",
+      "invalid": "Pogrešno korisničko ime ili lozinka.",
+      "tooMany": "Previše pokušaja. Sačekajte minut pa pokušajte ponovo."
+    },
+    "common": {
+      "save": "Sačuvaj",
+      "cancel": "Otkaži",
+      "delete": "Obriši",
+      "edit": "Izmeni",
+      "add": "Dodaj",
+      "back": "Nazad",
+      "search": "Pretraga",
+      "all": "Sve",
+      "yes": "Da",
+      "no": "Ne",
+      "loadMore": "Učitaj još",
+      "loading": "Učitavanje…",
+      "empty": "Nema podataka.",
+      "saved": "Sačuvano.",
+      "deleted": "Obrisano.",
+      "confirmDelete": "Da li ste sigurni da želite da obrišete?",
+      "stale": "Podaci su u međuvremenu izmenjeni. Osvežite stranicu i pokušajte ponovo.",
+      "error": "Došlo je do greške.",
+      "from": "Od",
+      "to": "Do",
+      "reset": "Poništi",
+      "errors": {
+        "INVALID_ARGUMENT": "Neispravan unos. Proverite polja i pokušajte ponovo.",
+        "NOT_FOUND": "Traženi podatak nije pronađen.",
+        "ALREADY_EXISTS": "Takav podatak već postoji.",
+        "FAILED_PRECONDITION": "Radnja trenutno nije moguća.",
+        "PERMISSION_DENIED": "Nemate dozvolu za ovu radnju.",
+        "RESOURCE_EXHAUSTED": "Previše zahteva. Sačekajte malo pa pokušajte ponovo.",
+        "UNAVAILABLE": "Server trenutno nije dostupan. Pokušajte ponovo.",
+        "UNAUTHENTICATED": "Sesija je istekla. Prijavite se ponovo."
+      }
+    },
+    "products": {
+      "title": "Proizvodi",
+      "new": "Novi proizvod",
+      "edit": "Izmena proizvoda",
+      "thumbnail": "Slika",
+      "name": "Naziv",
+      "slug": "URL oznaka",
+      "slugHint": "Deo adrese proizvoda; automatski iz naziva ako ostane prazno.",
+      "category": "Kategorija",
+      "shortDescription": "Kratak opis",
+      "sku": "Šifra (SKU)",
+      "skuAuto": "Dodeljuje se automatski pri čuvanju",
+      "skuFixed": "Šifra se ne menja posle kreiranja.",
+      "system": "Sistem",
+      "type": "Tip",
+      "model": "Model (kod)",
+      "modelHint": "Razlikuje proizvode istog sistema i tipa, npr. FOLD, SURFACE, YZ8116. Slova A–Z i cifre, do 16.",
+      "modelInvalid": "Samo slova A–Z i cifre, do 16 znakova.",
+      "systems": {
+        "PRODUCT_SYSTEM_MAG48": "Magnetni 48 V, šina 20 mm (MAG48)",
+        "PRODUCT_SYSTEM_MAG220": "Pametni 95–260 V, šina 25 mm (MAG220)",
+        "PRODUCT_SYSTEM_NONE": "Bez sistema (NS)"
+      },
+      "types": {
+        "PRODUCT_TYPE_TRACK": "Šina / profil (TRACK)",
+        "PRODUCT_TYPE_LIGHT_SPOT": "Spot (LIGHT_SPOT)",
+        "PRODUCT_TYPE_LIGHT_LINEAR": "Linearna svetiljka (LIGHT_LINEAR)",
+        "PRODUCT_TYPE_LIGHT_GRID": "Grid svetiljka (LIGHT_GRID)",
+        "PRODUCT_TYPE_LIGHT_PENDANT": "Visilica (LIGHT_PENDANT)",
+        "PRODUCT_TYPE_LIGHT_DOWN": "Ugradna / nadgradna svetiljka (LIGHT_DOWN)",
+        "PRODUCT_TYPE_CONNECTOR": "Konektor (CONNECTOR)",
+        "PRODUCT_TYPE_POWER": "Napajanje (POWER)",
+        "PRODUCT_TYPE_CONTROL": "Upravljanje (CONTROL)",
+        "PRODUCT_TYPE_ACCESSORY": "Pribor (ACCESSORY)"
+      },
+      "images": "Slike",
+      "imagesHint": "JPG, PNG ili WebP, do 5 MB, najviše 10. Prva slika je glavna.",
+      "imageAlt": "Opis slike (alt)",
+      "upload": "Dodaj slike",
+      "uploading": "Otpremanje…",
+      "details": "Detalji",
+      "detailsHint": "Prikazuju se na kartici ovim redosledom, npr. „Snaga: 12 W“. „Standardni redosled“ ih sortira kao kod svih proizvoda (Kućište je uvek poslednje).",
+      "detailLabel": "Oznaka",
+      "detailValue": "Vrednost",
+      "addDetail": "Dodaj detalj",
+      "priceOnRequest": "Cena na upit",
+      "published": "Objavljeno",
+      "sortPosition": "Pozicija",
+      "currentPrice": "Cena",
+      "discount": "Popust",
+      "filterPublished": "Objavljenost",
+      "unpublished": "Neobjavljeno",
+      "searchPlaceholder": "Naziv ili šifra",
+      "dragHint": "Prevucite redove da promenite redosled u katalogu.",
+      "dragDisabled": "Redosled se menja samo bez filtera i pretrage.",
+      "tabs": {
+        "general": "Opšte",
+        "prices": "Cene i istorija"
+      },
+      "tooManyImages": "Najviše 10 slika.",
+      "fileTooLarge": "Fajl je veći od 5 MB.",
+      "fileType": "Dozvoljeni su samo JPG, PNG i WebP.",
+      "moveUp": "Pomeri gore",
+      "moveDown": "Pomeri dole",
+      "slugConflict": "URL oznaka je već zauzeta.",
+      "skuConflict": "Šifra je već zauzeta.",
+      "sortDetails": "Standardni redosled"
+    },
+    "prices": {
+      "regular": "Redovna cena",
+      "discount": "Popust",
+      "addRegular": "Nova redovna cena",
+      "addDiscount": "Novi popust",
+      "amount": "Cena (RSD, sa PDV-om)",
+      "percent": "Popust (%)",
+      "finalPrice": "Konačna cena (RSD)",
+      "discountBy": "Unos popusta",
+      "byPercent": "Procenat",
+      "byFinal": "Konačna cena",
+      "startsAt": "Početak",
+      "endsAt": "Kraj",
+      "endsAtHint": "Prazno = bez kraja.",
+      "startsNow": "Prazno = odmah.",
+      "history": "Istorija cena",
+      "type": "Tip",
+      "price": "Cena",
+      "createdAt": "Kreirano",
+      "cancel": "Otkaži",
+      "cancelConfirm": "Otkazati ovu cenu? Moguće je samo pre početka.",
+      "noPrice": "Nema cene",
+      "current": "Trenutna cena",
+      "active": "Aktivna",
+      "scheduled": "Zakazana",
+      "past": "Istekla",
+      "noRegularPrice": "Nema redovne cene na početku popusta.",
+      "overlap": "Popust se preklapa sa postojećim popustom.",
+      "started": "Cena je već počela da važi i ne može se otkazati.",
+      "startsInPast": "Cena ne može početi u prošlosti — istorija cena se ne menja.",
+      "invalidDiscount": "Konačna cena mora biti niža od redovne."
+    },
+    "orders": {
+      "title": "Prodaja",
+      "new": "Nova porudžbina",
+      "edit": "Porudžbina {number}",
+      "date": "Datum",
+      "number": "Broj",
+      "status": "Status",
+      "itemCount": "Stavki",
+      "total": "Ukupno",
+      "note": "Napomena",
+      "customer": "Kupac",
+      "items": "Stavke",
+      "product": "Proizvod",
+      "quantity": "Količina",
+      "unitPrice": "Jedinična cena (RSD)",
+      "unitPriceHint": "Prazno = cena na datum porudžbine.",
+      "lineTotal": "Iznos",
+      "addItem": "Dodaj stavku",
+      "productSearch": "Pretraži po nazivu",
+      "addProducts": "Dodaj proizvode",
+      "pickerTitle": "Izaberite proizvode",
+      "selectedCount": "Izabrano: {n}",
+      "addSelected": "Dodaj ({n})",
+      "inOrder": "U porudžbini",
+      "unpublished": "Nije objavljen",
+      "sum": "Zbir za izabrani period",
+      "export": "Izvoz u CSV",
+      "searchPlaceholder": "Broj, kupac ili napomena",
+      "statuses": {
+        "ORDER_STATUS_CREATED": "Kreirana",
+        "ORDER_STATUS_FINISHED": "Završena"
+      },
+      "markFinished": "Označi kao završenu",
+      "markCreated": "Vrati u kreiranu",
+      "priceMissing": "Proizvod nema cenu na datum porudžbine — unesite jediničnu cenu.",
+      "needItem": "Dodajte bar jednu stavku."
+    },
+    "variants": {
+      "title": "Varijante",
+      "intro": "Varijante su isti proizvod u više izvedbi (npr. snaga ili dužina), svaka sa svojom cenom, šifrom i slikama. Na sajtu se prikazuju kao jedna kartica sa izborom. Boja nije varijanta: sve boje upišite u detalj „Boja“ (npr. „crna, bela“).",
+      "create": "Napravi varijante",
+      "add": "Dodaj varijante",
+      "members": "Varijante ovog proizvoda",
+      "variant": "Varijanta",
+      "current": "ovaj",
+      "detach": "Izdvoji",
+      "confirmDetach": "Izdvojiti ovaj proizvod iz varijanti? Postaće samostalan proizvod.",
+      "parameters": "Parametri",
+      "parameterPlaceholder": "npr. Snaga",
+      "valuePlaceholder": "Vrednost, pa Enter (npr. 10 W)",
+      "addParameter": "Dodaj parametar",
+      "thisProduct": "Vrednosti ovog proizvoda",
+      "combinations": "Nove varijante",
+      "combinationsEmpty": "Unesite parametar i bar dve vrednosti da dobijete kombinacije.",
+      "defaultPrice": "Početna cena (RSD)",
+      "price": "Cena (RSD)",
+      "publish": "Objavi odmah",
+      "submit": "Napravi ({n})",
+      "created": "Napravljeno varijanti: {n}",
+      "failed": "Nije uspelo: {list}",
+      "applyTitle": "Primeni i na ostale varijante",
+      "applyHint": "Posle čuvanja, označena polja se kopiraju na sve varijante. Svaka varijanta zadržava svoje vrednosti za: {axes}.",
+      "applied": "Primenjeno na varijanti: {n}",
+      "colorNotAxis": "Boja ne može biti parametar varijante: cena je ista za sve boje. Upišite boje u detalje proizvoda (npr. „crna, bela“)."
+    },
+    "catalogPdf": {
+      "open": "Katalog PDF",
+      "regenerate": "Ponovo generiši PDF",
+      "done": "Katalog PDF je generisan ({pages} str.)"
+    }
+  },
+  "about": {
+    "metaTitle": "Kako radi magnetna šinska rasveta",
+    "metaDescription": "Kako radi magnetna šinska rasveta: šina, svetiljke, napajanje i pametno upravljanje, vrste montaže i planiranje osvetljenja za vaš prostor.",
+    "eyebrow": "O sistemu",
+    "title": "Kako radi magnetna šinska rasveta",
+    "lead": "Magnetna šinska rasveta spaja napajanje i nosač svetiljki u jednu tanku šinu. Svetiljke se za nju drže magnetom, pa ih postavljate, pomerate i menjate rukom, bez alata i bez novog električnog povezivanja.",
+    "sections": [
+      {
+        "id": "princip",
+        "title": "Princip rada",
+        "paragraphs": [
+          "U šini se nalaze dva provodnika pod niskim jednosmernim naponom od 48 V. Napajanje (drajver) pretvara mrežni napon od 230 V u 48 V i povezuje se sa šinom na jednom mestu, preko napojnog konektora.",
+          "Svaka svetiljka ima jake magnete i kontakte. Kada je prislonite uz šinu, magnet je drži na mestu, a kontakti dodiruju provodnike i svetiljka odmah dobija napajanje. Zato se svetlo može dodati, pomeriti ili zameniti za nekoliko sekundi."
+        ]
+      },
+      {
+        "id": "komponente",
+        "title": "Od čega se sistem sastoji",
+        "items": [
+          {
+            "term": "Šina",
+            "text": "Aluminijumski profil koji nosi svetiljke i provodi napajanje. Isporučuje se u dužinama od 1 do 3 m, a duži potezi se sklapaju konektorima."
+          },
+          {
+            "term": "Svetiljke",
+            "text": "Spotovi za usmereno svetlo, grid svetiljke sa nizom malih reflektora, linearne difuzne svetiljke za ravnomerno opšte svetlo i visilice. Kombinuju se slobodno na istoj šini."
+          },
+          {
+            "term": "Napajanje",
+            "text": "Drajver 48 V koji se bira prema ukupnoj snazi svih svetiljki na šini, uz rezervu od oko 20 %."
+          },
+          {
+            "term": "Konektori",
+            "text": "Ravni, L i fleksibilni konektori za spajanje šina i skretanje oko uglova, napojni konektor za priključak napajanja i završne kape."
+          },
+          {
+            "term": "Kontrolni blokovi",
+            "text": "Pametni kontroler koji povezuje sistem sa kućnom mrežom, zidni prekidači i daljinski upravljač."
+          }
+        ]
+      },
+      {
+        "id": "serije",
+        "title": "Jedan sistem 48 V",
+        "paragraphs": [
+          "Sve šine, svetiljke, konektori i napajanja pripadaju jednom sistemu: magnetnoj šini 48 V širine 20 mm. Svi elementi su međusobno kompatibilni, pa se svetiljke slobodno kombinuju na istoj šini."
+        ]
+      },
+      {
+        "id": "montaza",
+        "title": "Vrste montaže",
+        "items": [
+          {
+            "term": "Ugradna",
+            "text": "Šina se ugrađuje u gips-karton plafon i ostaje u ravni sa njim; verzija bez ivice izgleda kao tanak urez u plafonu."
+          },
+          {
+            "term": "Nadgradna",
+            "text": "Šina se pričvršćuje direktno na plafon ili zid — najbrže rešenje i za već završene prostore."
+          },
+          {
+            "term": "Visilica",
+            "text": "Šina se spušta na sajlama, što odgovara visokim plafonima i prostorima iznad stolova i šankova."
+          },
+          {
+            "term": "Rastegljivi plafon",
+            "text": "Poseban profil se ugrađuje zajedno sa rastegljivim plafonom."
+          }
+        ]
+      },
+      {
+        "id": "upravljanje",
+        "title": "Pametno upravljanje",
+        "paragraphs": [
+          "Pametne svetiljke podešavate iz aplikacije na telefonu, daljinskim upravljačem ili zidnim prekidačem: jačinu svetla i njegovu boju, od tople 2700 K do hladne 6000 K.",
+          "Možete napraviti scene (na primer „Večera“ ili „Rad“), zakazati uključivanje i isključivanje po rasporedu i upravljati svetlom kada niste kod kuće. Za to je potreban pametni kontroler koji sistem povezuje sa kućnom mrežom."
+        ]
+      },
+      {
+        "id": "bezbednost",
+        "title": "Bezbednost",
+        "paragraphs": [
+          "Napon od 48 V spada u niski napon, koji je bezbedan za dodir. Mrežni napon od 230 V ostaje samo u napajanju, koje se postavlja u plafon ili razvodnu kutiju."
+        ]
+      },
+      {
+        "id": "planiranje",
+        "title": "Kako isplanirati osvetljenje",
+        "steps": [
+          "Izmerite prostor i odredite gde vam treba opšte svetlo, a gde usmereno (radna površina, slike, police).",
+          "Ucrtajte poteze šina — najčešće duž zidova ili iznad stola i radne površine.",
+          "Izaberite svetiljke: linearne za opšte svetlo, spotove i grid svetiljke za akcente.",
+          "Saberite snagu svih svetiljki i izaberite napajanje sa rezervom od oko 20 %."
+        ],
+        "note": "Ne morate sve sami: pošaljite nam plan ili fotografije prostora i izračunaćemo potrebne šine, svetiljke i napajanje i napraviti šemu rasporeda svetla."
+      }
+    ],
+    "cta": "Pišite nam",
+    "toCatalog": "Pogledajte katalog"
+  },
+  "privacy": {
+    "metaTitle": "Politika privatnosti",
+    "metaDescription": "Koje podatke o ličnosti TOM lights prikuplja preko formulara za upit, zašto, koliko dugo ih čuva i koja su vaša prava.",
+    "title": "Politika privatnosti",
+    "updated": "Poslednja izmena: 20. novembar 2026.",
+    "lead": "Ova politika objašnjava koje podatke o ličnosti prikupljamo preko sajta {website}, zašto ih koristimo, koliko dugo ih čuvamo i koja prava imate prema Zakonu o zaštiti podataka o ličnosti („Službeni glasnik RS”, br. 87/2018).",
+    "sections": [
+      {
+        "title": "Ko obrađuje podatke",
+        "paragraphs": [
+          "Rukovalac podacima je {company}, {address}, Srbija. Za sva pitanja o vašim podacima pišite nam na {email}."
+        ]
+      },
+      {
+        "title": "Koje podatke prikupljamo",
+        "items": [
+          {
+            "term": "Formular za upit",
+            "text": "Ime, email adresa, broj telefona, šifre i količine proizvoda i tekst poruke — samo ono što sami unesete i pošaljete."
+          },
+          {
+            "term": "Tehnički podaci",
+            "text": "Pri svakoj poseti server beleži IP adresu, vreme, adresu tražene stranice i podatke o pregledaču. Koristimo ih samo za rad i zaštitu sajta, na primer da ograničimo broj upita sa jedne adrese i sprečimo zloupotrebu."
+          },
+          {
+            "term": "Kolačići",
+            "text": "Sajt ne koristi kolačiće za analitiku ni reklame i ne prati vas na drugim sajtovima. Koriste se samo tehnički neophodni kolačići i lokalno skladište pregledača (podešavanja prikaza, prijava administratora)."
+          }
+        ]
+      },
+      {
+        "title": "Zašto koristimo podatke",
+        "paragraphs": [
+          "Podatke iz formulara koristimo da bismo odgovorili na vaš upit, pripremili ponudu i dogovorili isporuku. Pravni osnov je preduzimanje radnji na vaš zahtev pre zaključenja ugovora (član 12. stav 1. tačka 2) Zakona).",
+          "Tehničke podatke obrađujemo na osnovu legitimnog interesa da sajt radi pouzdano i bezbedno (član 12. stav 1. tačka 6) Zakona).",
+          "Podatke ne prodajemo, ne šaljemo vam reklamne poruke bez vašeg pristanka i ne donosimo automatizovane odluke o vama."
+        ]
+      },
+      {
+        "title": "Kome se podaci dostavljaju",
+        "paragraphs": [
+          "Podatke ne dajemo trećim licima, osim pružaocima usluga koji ih obrađuju po našem nalogu i samo u meri potrebnoj za tu uslugu:"
+        ],
+        "items": [
+          {
+            "term": "Hosting",
+            "text": "DigitalOcean — server sajta nalazi se u Frankfurtu, Nemačka."
+          },
+          {
+            "term": "Slanje mejlova",
+            "text": "Resend (SAD) — dostavlja upit iz formulara u naše poštansko sanduče. Prenos podataka u SAD vrši se uz odgovarajuće mere zaštite (standardne ugovorne klauzule)."
+          },
+          {
+            "term": "Elektronska pošta",
+            "text": "Pružalac usluge našeg poslovnog mejla, u kome se čuva prepiska sa vama."
+          }
+        ]
+      },
+      {
+        "title": "Koliko dugo čuvamo podatke",
+        "paragraphs": [
+          "Upite i prepisku čuvamo dok traje komunikacija i najduže dve godine od poslednjeg kontakta. Ako dođe do kupovine, podatke potrebne za račun čuvamo onoliko koliko propisi o računovodstvu i porezima zahtevaju.",
+          "Tehnički zapisi servera čuvaju se kratko i automatski se brišu."
+        ]
+      },
+      {
+        "title": "Vaša prava",
+        "paragraphs": [
+          "U svakom trenutku možete da tražite:"
+        ],
+        "items": [
+          {
+            "term": "Pristup",
+            "text": "informaciju da li obrađujemo vaše podatke i kopiju tih podataka;"
+          },
+          {
+            "term": "Ispravku i brisanje",
+            "text": "ispravku netačnih podataka i brisanje podataka koji nam više nisu potrebni;"
+          },
+          {
+            "term": "Ograničenje i prigovor",
+            "text": "ograničenje obrade i prigovor na obradu zasnovanu na legitimnom interesu;"
+          },
+          {
+            "term": "Prenosivost",
+            "text": "podatke koje ste nam dali u strukturiranom, mašinski čitljivom obliku."
+          }
+        ]
+      },
+      {
+        "title": "Kako da ostvarite prava",
+        "paragraphs": [
+          "Zahtev pošaljite na {email}. Odgovaramo bez odlaganja, a najkasnije u roku od 30 dana.",
+          "Ako smatrate da vaše podatke obrađujemo suprotno Zakonu, imate pravo da podnesete pritužbu Povereniku za informacije od javnog značaja i zaštitu podataka o ličnosti (Bulevar kralja Aleksandra 15, Beograd, www.poverenik.rs)."
+        ]
+      },
+      {
+        "title": "Izmene politike",
+        "paragraphs": [
+          "Politiku možemo povremeno menjati. Važeća verzija uvek je na ovoj stranici, sa datumom poslednje izmene."
+        ]
+      }
+    ]
+  },
+  "error": {
+    "notFoundTitle": "Stranica nije pronađena",
+    "notFoundText": "Stranica koju tražite ne postoji ili je premeštena.",
+    "title": "Došlo je do greške",
+    "text": "Nešto nije u redu. Pokušajte ponovo za nekoliko trenutaka.",
+    "home": "Nazad na početnu"
+  },
+  "print": {
+    "common": {
+      "website": "Sajt",
+      "phone": "Telefon",
+      "email": "E-mail",
+      "address": "Showroom",
+      "instagram": "Instagram",
+      "page": "Strana"
+    },
+    "katalog": {
+      "eyebrow": "Katalog za arhitekte i dizajnere",
+      "title": "Magnetna šinska rasveta",
+      "lead": "Pametni magnetni sistemi 48 V, ugradne svetiljke i kontrolni blokovi — sve za projekat osvetljenja na jednom mestu.",
+      "tocTitle": "Sadržaj",
+      "toc": {
+        "system": "Sistem i montaža",
+        "control": "Pametno upravljanje",
+        "cases": "Realizovani projekti",
+        "contact": "Saradnja i kontakt"
+      },
+      "facts": [
+        {
+          "value": "48 V",
+          "label": "niski napon, bezbedan za dodir"
+        },
+        {
+          "value": "2700–6000 K",
+          "label": "podesiva boja svetla"
+        },
+        {
+          "value": "CRI > 90",
+          "label": "verna reprodukcija boja"
+        },
+        {
+          "value": "24 meseca",
+          "label": "garancija na sve proizvode"
+        }
+      ],
+      "systemTitle": "Sistem i montaža",
+      "controlTitle": "Pametno upravljanje — Smart Life",
+      "controlLead": "Svetiljke se povezuju sa pametnim gateway-em i upravljaju iz besplatne aplikacije Smart Life za iOS i Android. Isti sistem radi i sa zidnim prekidačima i daljinskim upravljačem, pa svetlo može da koristi svako, i bez telefona.",
+      "controlItems": [
+        {
+          "term": "Aplikacija",
+          "text": "Jačina i boja svetla od 2700 K do 6000 K za svaku svetiljku ili grupu svetiljki."
+        },
+        {
+          "term": "Scene",
+          "text": "Unapred podešena svetla, na primer „Dan“, „Večera“ ili „Prezentacija“, uključuju se jednim dodirom."
+        },
+        {
+          "term": "Rasporedi",
+          "text": "Automatsko uključivanje i isključivanje po vremenu — za lokale, izloge i kancelarije."
+        },
+        {
+          "term": "Na daljinu",
+          "text": "Upravljanje svetlom van objekta, preko interneta."
+        },
+        {
+          "term": "Glasovne komande",
+          "text": "Povezivanje sa Amazon Alexa i Google Assistant."
+        },
+        {
+          "term": "Bez telefona",
+          "text": "Zidni pametni prekidač, prekidač za scene i daljinski upravljač za svakodnevnu upotrebu."
+        }
+      ],
+      "controlNote": "Za projekat predviđamo broj gateway-a i raspored prekidača prema veličini objekta i broju zona.",
+      "categoryIntro": {
+        "PRODUCT_CATEGORY_LIGHTS": "Magnetne svetiljke za šinu 48 V (20 mm): spotovi, grid i linearne svetiljke, visilice. Svetiljke iste serije se slobodno kombinuju i pomeraju duž šine.",
+        "PRODUCT_CATEGORY_TRACKS": "Šine za nadgradnu, ugradnu i montažu bez ivice, kao i profil za rastegljivi plafon. Dužine od 1 do 3 m, crne i bele.",
+        "PRODUCT_CATEGORY_CONTROL": "Gateway, prekidači i daljinski upravljač za pametno upravljanje svetlom.",
+        "PRODUCT_CATEGORY_MORE": "Ugradne i nadgradne svetiljke za prostore bez šine — u istom stilu i sa istim upravljanjem.",
+        "PRODUCT_CATEGORY_OTHER": "Napajanja, konektori, završne kape i pribor za montažu."
+      },
+      "casesTitle": "Realizovani projekti",
+      "casesLead": "Sistem u stvarnim prostorima — od lokala do showrooma.",
+      "photo": "Fotografija",
+      "cases": [
+        {
+          "id": "restoran",
+          "title": "Restoran Panorama Fifteen",
+          "address": "Gustava Krkleca 26, Vrbas",
+          "text": "Opšte i akcentno svetlo za salu i šank. Spotovi na nadgradnoj šini prate raspored stolova, a scene za dan i veče menjaju se iz aplikacije.",
+          "facts": [
+            "68 m nadgradne šine 48 V",
+            "80 magnetnih spotova 12 i 20 W",
+            "30 magnetnih visilica",
+            "30 ugradnih RGB svetiljki GU10",
+            "Smart Life: 5 gateway-a i zidni paneli"
+          ]
+        },
+        {
+          "id": "showroom",
+          "title": "Showroom Phomi Serbia",
+          "address": "Veselina Masleše 56, Novi Sad",
+          "text": "Ceo sistem na jednom mestu: šine, spotovi i ugradne svetiljke sa pametnim upravljanjem. Dođite da isprobate svetlo uživo.",
+          "facts": [
+            "28 m nadgradne šine 48 V",
+            "30 magnetnih spotova 12 i 20 W",
+            "20 ugradnih svetiljki",
+            "Smart Life: gateway i zidni paneli"
+          ]
+        }
+      ],
+      "exampleOrder": {
+        "title": "Primer porudžbine",
+        "lead": "Kompletna porudžbina za restoran Panorama Fifteen u Vrbasu: 68 m nadgradne šine, 80 spotova, 30 visilica i pametno upravljanje. Pored šina i svetiljki, sistem čine napajanja, konektori, pločice za spajanje i pribor za montažu.",
+        "columns": {
+          "item": "Pozicija",
+          "sku": "Šifra",
+          "qty": "Količina"
+        },
+        "unit": "kom",
+        "groups": [
+          {
+            "title": "Šine",
+            "items": [
+              {
+                "name": "Nadgradna magnetna šina 48V, 2 m",
+                "sku": "TL_MAG48_TRACK_SURFACE_2M",
+                "qty": "34"
+              }
+            ]
+          },
+          {
+            "title": "Svetiljke",
+            "items": [
+              {
+                "name": "Magnetni spot sa podesivim fokusom 48V, 12 W",
+                "sku": "TL_MAG48_LIGHT_SPOT_FOCUS_12W",
+                "qty": "50"
+              },
+              {
+                "name": "Magnetni spot sa podesivim fokusom 48V, 20 W",
+                "sku": "TL_MAG48_LIGHT_SPOT_FOCUS_20W",
+                "qty": "30"
+              },
+              {
+                "name": "Magnetna visilica 48V, 10 W",
+                "sku": "TL_MAG48_LIGHT_PENDANT_ROUND_24DEG",
+                "qty": "30"
+              }
+            ]
+          },
+          {
+            "title": "Napajanje i spojevi",
+            "items": [
+              {
+                "name": "Integrisano napajanje 48V, 200 W",
+                "sku": "TL_MAG48_POWER_INTEGRATED",
+                "qty": "10"
+              },
+              {
+                "name": "Ravni konektor 48V, 200 mm",
+                "sku": "TL_MAG48_CONNECTOR_STRAIGHT",
+                "qty": "10"
+              },
+              {
+                "name": "Ravni konektor 48V, 370 mm",
+                "sku": "TL_MAG48_CONNECTOR_STRAIGHT",
+                "qty": "30"
+              },
+              {
+                "name": "L konektor 48V",
+                "sku": "TL_MAG48_CONNECTOR_L",
+                "qty": "10"
+              },
+              {
+                "name": "Spojna pločica 48V",
+                "sku": "TL_MAG48_CONNECTOR_PLATE",
+                "qty": "200"
+              },
+              {
+                "name": "Završna kapa 48V",
+                "sku": "TL_MAG48_ACCESSORY_ENDCAP",
+                "qty": "10"
+              },
+              {
+                "name": "Komplet sajli za vešanje 48V",
+                "sku": "TL_MAG48_ACCESSORY_CABLES",
+                "qty": "80"
+              }
+            ]
+          },
+          {
+            "title": "Upravljanje",
+            "items": [
+              {
+                "name": "Pametni zidni prekidač",
+                "sku": "TL_MAG220_CONTROL_WALL",
+                "qty": "5"
+              },
+              {
+                "name": "Dvokanalni pametni gateway",
+                "sku": "TL_MAG220_CONTROL_GATEWAY",
+                "qty": "5"
+              }
+            ]
+          },
+          {
+            "title": "Ugradne svetiljke",
+            "items": [
+              {
+                "name": "RGB ugradna svetiljka GU10, 7 W, 220 V",
+                "sku": "",
+                "qty": "30"
+              }
+            ]
+          }
+        ],
+        "note": "Broj napajanja i konektora zavisi od dužine i rasporeda šina i ukupne snage svetiljki. Specifikaciju za vaš prostor pripremamo za jedan radni dan."
+      },
+      "contactTitle": "Saradnja i kontakt",
+      "contactLead": "Pošaljite nam plan ili fotografije prostora — za jedan radni dan dobijate specifikaciju i šemu rasporeda svetla.",
+      "contactPoints": [
+        "Specifikacija i šema rasporeda za jedan radni dan",
+        "Demonstracija sistema u showroomu u Novom Sadu",
+        "Isporuka kurirskom službom širom Srbije",
+        "Garancija 24 meseca"
+      ],
+      "contactNote": "Cene su u posebnom cenovniku. Uslove partnerskog programa za arhitekte i dizajnere šaljemo na upit.",
+      "onRequest": {
+        "eyebrow": "Po porudžbini",
+        "title": "Dodatne linije na upit",
+        "lead": "Pored proizvoda iz kataloga, od proizvođača za vaš projekat možemo da naručimo i sledeće linije. Specifikaciju, cenu i rok isporuke šaljemo na upit, u okviru ponude.",
+        "lines": [
+          {
+            "title": "Ultra-uska šina 4,5 mm",
+            "text": "Šina koja se gotovo ne vidi — za minimalističke enterijere.",
+            "items": [
+              "Nadgradna i ugradna šina 1–3 m, 24 / 48 V",
+              "Mini spot 5–10 W, podesivog ugla",
+              "Grid svetiljka 10 W, CRI 95",
+              "Magnetni reflektor 10 W",
+              "Visilica za zakrivljene plafone",
+              "Svetiljka-kugla"
+            ]
+          },
+          {
+            "title": "Polufleksibilni sistem",
+            "text": "Savitljiva šina koja prati zakrivljene plafone i nestandardne oblike prostora.",
+            "items": [
+              "Fleksibilna šina-traka, nadgradna i viseća",
+              "Rotirajući spotovi i reflektori koji se spajaju u niz",
+              "Upravljanje Zigbee ili DALI",
+              "Profil za rastegljivi plafon",
+              "Svetiljka-kugla 6 W"
+            ]
+          },
+          {
+            "title": "Dodatne svetiljke 48 V",
+            "text": "Za isti sistem 48 V (šina 20 mm) iz ovog kataloga.",
+            "items": [
+              "Magnetni reflektori 20 i 30 W",
+              "Okrugli reflektor sa upravljanjem iz aplikacije",
+              "Linijski reflektor 30 W, tri boje svetla",
+              "Ugaone svetiljke, vertikalne i horizontalne, 16 W",
+              "Muzejski spot 10 W uskog snopa",
+              "Spot 18 W sa podesivim fokusom"
+            ]
+          },
+          {
+            "title": "Profesionalno upravljanje",
+            "text": "Za hotele, kancelarije i lokale sa centralnim sistemom upravljanja svetlom.",
+            "items": [
+              "DALI",
+              "0–10 V",
+              "Triac",
+              "DMX za scenske i dekorativne efekte"
+            ]
+          }
+        ],
+        "note": "Rok isporuke za proizvode po porudžbini je 4–6 nedelja. Za projekat pripremamo specifikaciju i šemu rasporeda isto kao i za proizvode iz kataloga."
+      }
+    },
+    "cenovnik": {
+      "metaTitle": "Cenovnik",
+      "title": "Cenovnik",
+      "subtitle": "Magnetna šinska rasveta TOM lights",
+      "validFrom": "Važi od {date}",
+      "sku": "Šifra",
+      "product": "Proizvod",
+      "variant": "Varijanta",
+      "priceVat": "Cena sa PDV",
+      "priceNet": "Cena bez PDV",
+      "partner": "Partnerska bez PDV",
+      "onRequest": "na upit",
+      "currency": "Iznosi su u dinarima (RSD).",
+      "notes": [
+        "Maloprodajne cene sadrže PDV 20 %.",
+        "Konačna cena, količine i rok isporuke potvrđuju se predračunom.",
+        "Rok isporuke: do 5 radnih dana za robu na stanju, 4–6 nedelja za robu po porudžbini."
+      ],
+      "partnerNote": "Partnerska cena važi za projekte arhitekata i dizajnera u partnerskom programu (−{percent} %)."
+    },
+    "partneri": {
+      "metaTitle": "Partnerski program",
+      "eyebrow": "Partnerski program",
+      "title": "Za arhitekte i dizajnere enterijera",
+      "lead": "Vi projektujete prostor, mi preuzimamo svetlo: specifikaciju, ponudu, isporuku i podršku. Vaš klijent dobija pametnu magnetnu rasvetu sa garancijom, a vi — brzu podršku i proviziju.",
+      "benefitsTitle": "Šta dobijate",
+      "benefits": [
+        {
+          "term": "Provizija ili popust",
+          "text": "{percent} % od vrednosti porudžbine bez PDV-a kao provizija za vas ili kao popust za vašeg klijenta — po vašem izboru, za svaki projekat posebno."
+        },
+        {
+          "term": "Specifikacija za 1 dan",
+          "text": "Iz plana ili fotografija za jedan radni dan pravimo spisak šina, svetiljki, napajanja i upravljanja i šemu rasporeda svetla."
+        },
+        {
+          "term": "Demonstracija",
+          "text": "Showroom u Novom Sadu sa kompletnim sistemom za vas i vaše klijente; demo set na pozajmicu za prezentacije."
+        },
+        {
+          "term": "Materijali",
+          "text": "Katalog, cenovnik, tehnički podaci i fotografije za vaše prezentacije i projekte."
+        },
+        {
+          "term": "Podrška",
+          "text": "Konsultacije pri izboru svetla, preporuka proverenog električara za montažu i pomoć pri podešavanju aplikacije."
+        }
+      ],
+      "stepsTitle": "Kako izgleda saradnja",
+      "steps": [
+        "Pošaljete plan, fotografije ili opis prostora i željeni karakter svetla.",
+        "Za jedan radni dan dobijate specifikaciju, šemu rasporeda i ponudu.",
+        "Ponudu šaljemo klijentu ili vama — sa popustom ili sa vašom provizijom.",
+        "Klijent plaća avans 50 %, a ostatak pre isporuke.",
+        "Isporuka: do 5 radnih dana sa stanja ili 4–6 nedelja po porudžbini.",
+        "Provizija se isplaćuje u roku od 15 dana od pune uplate klijenta."
+      ],
+      "termsTitle": "Uslovi",
+      "terms": [
+        {
+          "term": "Obračun",
+          "text": "Provizija ili popust računa se na vrednost porudžbine bez PDV-a, bez troškova dostave."
+        },
+        {
+          "term": "Isplata",
+          "text": "Provizija se isplaćuje na osnovu računa ili ugovora sa partnerom."
+        },
+        {
+          "term": "Projekti",
+          "text": "Projekat se vezuje za partnera koji ga je prvi prijavio."
+        },
+        {
+          "term": "Garancija",
+          "text": "24 meseca na sve proizvode, od dana kupovine."
+        }
+      ],
+      "contactTitle": "Postanite partner",
+      "contactLead": "Javite se — poslaćemo katalog, cenovnik i dogovoriti obilazak showrooma."
+    }
+  }
+}

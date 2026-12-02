@@ -1,0 +1,105 @@
+syntax = "proto3";
+package tomlights.grpc.price.v1;
+
+import "google/protobuf/field_mask.proto";
+import "buf/validate/validate.proto";
+import "types/common/common_pagination.proto";
+import "types/common/common_period_filter.proto";
+import "types/common/common_sort_direction.proto";
+import "types/price/price_quote.proto";
+import "types/price/price_record.proto";
+
+option go_package = ".;pricepb";
+
+// Price records are immutable: there is no Update.
+service PricesService {
+  rpc Create (PriceRecordCreateRequest) returns (PriceRecordCreateResponse) {}
+  rpc Delete (PriceRecordDeleteRequest) returns (PriceRecordDeleteResponse) {}
+  rpc List (PriceRecordsListRequest) returns (PriceRecordsListResponse) {}
+  // GetBatch prices several products at the current moment in one call.
+  rpc GetBatch (PricesGetBatchRequest) returns (PricesGetBatchResponse) {}
+}
+
+// A regular record takes priceAmount. A discount takes exactly one of
+// discountPercentage or priceAmount (the final price).
+message PriceRecordCreateRequest {
+  message Options {
+    optional google.protobuf.FieldMask readMask = 1;
+  }
+  string productId = 1 [(buf.validate.field).required = true, (buf.validate.field).string.uuid = true];
+  tomlights.types.price.PriceKind kind = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).enum.defined_only = true,
+    (buf.validate.field).enum.not_in = 0
+  ];
+  // Basis points (amount * 100), VAT included.
+  optional int64 priceAmount = 3 [(buf.validate.field).int64.gt = 0];
+  optional int32 discountPercentage = 4 [(buf.validate.field).int32.gte = 1, (buf.validate.field).int32.lte = 99];
+  optional int64 startsAt = 5 [(buf.validate.field).int64.gt = 0];
+  // Discount only; absent = open-ended.
+  optional int64 endsAt = 6 [(buf.validate.field).int64.gt = 0];
+  optional Options options = 99;
+}
+
+message PriceRecordCreateResponse {
+  tomlights.types.price.PriceRecord priceRecord = 1;
+}
+
+message PriceRecordDeleteRequest {
+  message Options {
+    optional string etag = 1;
+  }
+  string id = 1 [(buf.validate.field).required = true, (buf.validate.field).string.uuid = true];
+  optional Options options = 99;
+}
+
+message PriceRecordDeleteResponse {}
+
+message PriceRecordsListRequest {
+  string productId = 1 [(buf.validate.field).required = true, (buf.validate.field).string.uuid = true];
+  message Sort {
+    enum Field {
+      FIELD_CREATED_AT = 0;
+      FIELD_STARTS_AT = 1;
+    }
+    Field field = 1 [(buf.validate.field).enum.defined_only = true];
+    tomlights.types.common.SortDirection direction = 2;
+  }
+  optional Sort sort = 2;
+  optional tomlights.types.common.Pagination pagination = 3;
+  message Filter {
+    repeated tomlights.types.price.PriceKind kinds = 1 [
+      (buf.validate.field).repeated.unique = true,
+      (buf.validate.field).repeated.items.enum.defined_only = true,
+      (buf.validate.field).repeated.items.enum.not_in = 0
+    ];
+    optional tomlights.types.common.PeriodFilter startsAt = 2;
+  }
+  optional Filter filter = 4;
+  message Options {
+    optional google.protobuf.FieldMask readMask = 1;
+    bool includeTotalCount = 2;
+  }
+  optional Options options = 99;
+}
+
+message PriceRecordsListResponse {
+  repeated tomlights.types.price.PriceRecord items = 1;
+  optional int64 total = 2;
+  optional string nextCursor = 3;
+}
+
+message PricesGetBatchRequest {
+  repeated string productIds = 1 [
+    (buf.validate.field).repeated.min_items = 1,
+    (buf.validate.field).repeated.max_items = 200,
+    (buf.validate.field).repeated.unique = true,
+    (buf.validate.field).repeated.items.string.uuid = true
+  ];
+}
+
+// Products with no price in effect are left out; items follow the order of
+// productIds.
+message PricesGetBatchResponse {
+  repeated tomlights.types.price.PriceQuote items = 1;
+}

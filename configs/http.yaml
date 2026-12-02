@@ -1,7 +1,29 @@
 # HTTP server configuration.
 # Defines settings for the HTTP server that exposes API endpoints and internal services.
-# All parameters are commented out by default (template mode).
-# Uncomment and configure as needed for your environment.
+# The reference template below is commented out; active values are at the top.
+
+# Active settings. Listener address comes from the environment
+# (HTTP__LISTEN_ADDRESS); the full option reference is the commented
+# template below.
+#
+# go-atlas middlewares: panic recovery, request ids, access log (probes
+# excluded), Prometheus metrics, and security headers on the uploads route.
+http:
+  middlewares:
+    recovery:
+      enabled: true
+    requestId:
+      enabled: true
+    logger:
+      enabled: true
+      ignorePatterns:
+        - "^/internal/.*"
+    metrics:
+      enabled: true
+      ignorePatterns:
+        - "^/internal/.*"
+    securityHeaders:
+      enabled: true
 
 #http:
 #  # <string> Optional prefix for all HTTP routes.

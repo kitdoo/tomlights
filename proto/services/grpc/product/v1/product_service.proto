@@ -1,0 +1,198 @@
+syntax = "proto3";
+package tomlights.grpc.product.v1;
+
+import "google/protobuf/field_mask.proto";
+import "buf/validate/validate.proto";
+import "types/common/common_pagination.proto";
+import "types/common/common_period_filter.proto";
+import "types/common/common_sort_direction.proto";
+import "types/product/product.proto";
+
+option go_package = ".;productpb";
+
+service ProductsService {
+  rpc Create (ProductCreateRequest) returns (ProductCreateResponse) {}
+  rpc Get (ProductGetRequest) returns (ProductGetResponse) {}
+  // GetBatch reads several active products in one call.
+  rpc GetBatch (ProductsGetBatchRequest) returns (ProductsGetBatchResponse) {}
+  rpc Update (ProductUpdateRequest) returns (ProductUpdateResponse) {}
+  rpc Delete (ProductDeleteRequest) returns (ProductDeleteResponse) {}
+  rpc List (ProductsListRequest) returns (ProductsListResponse) {}
+}
+
+message ProductImageInput {
+  string path = 1 [(buf.validate.field).required = true, (buf.validate.field).string.max_len = 512];
+  string alt = 2 [(buf.validate.field).string.max_len = 200];
+}
+
+message ProductDetailInput {
+  string label = 1 [(buf.validate.field).required = true, (buf.validate.field).string.max_len = 60];
+  string value = 2 [(buf.validate.field).required = true, (buf.validate.field).string.max_len = 200];
+}
+
+message ProductCreateRequest {
+  message Options {
+    optional google.protobuf.FieldMask readMask = 1;
+  }
+  string name = 1 [(buf.validate.field).required = true, (buf.validate.field).string.max_len = 120];
+  optional string slug = 2 [(buf.validate.field).string.pattern = "^[a-z0-9]+(-[a-z0-9]+)*$", (buf.validate.field).string.max_len = 140];
+  tomlights.types.product.ProductCategory category = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).enum.defined_only = true,
+    (buf.validate.field).enum.not_in = 0
+  ];
+  string shortDescription = 4 [(buf.validate.field).string.max_len = 300];
+  // The SKU is generated from system, type, model and the details.
+  reserved 5;
+  reserved "sku";
+  repeated ProductImageInput images = 6 [(buf.validate.field).repeated.max_items = 10];
+  repeated ProductDetailInput details = 7 [(buf.validate.field).repeated.max_items = 50];
+  bool priceOnRequest = 8;
+  bool published = 9;
+  int32 sortPosition = 10 [(buf.validate.field).int32.gte = 0];
+  optional string familyId = 11 [(buf.validate.field).string.uuid = true];
+  repeated string variantAxes = 12 [
+    (buf.validate.field).repeated.max_items = 5,
+    (buf.validate.field).repeated.unique = true,
+    (buf.validate.field).repeated.items.string.min_len = 1,
+    (buf.validate.field).repeated.items.string.max_len = 60
+  ];
+  // Joining a family (familyId) adopts the family's system, type and model.
+  tomlights.types.product.ProductSystem system = 13 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).enum.defined_only = true,
+    (buf.validate.field).enum.not_in = 0
+  ];
+  tomlights.types.product.ProductType type = 14 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).enum.defined_only = true,
+    (buf.validate.field).enum.not_in = 0
+  ];
+  // Upper-cased by the service.
+  string model = 15 [(buf.validate.field).string.pattern = "^[A-Za-z0-9]{0,16}$"];
+  optional Options options = 99;
+}
+
+message ProductCreateResponse {
+  tomlights.types.product.Product product = 1;
+}
+
+message ProductGetRequest {
+  message Options {
+    optional google.protobuf.FieldMask readMask = 1;
+  }
+  string id = 1 [(buf.validate.field).required = true, (buf.validate.field).string.uuid = true];
+  optional Options options = 99;
+}
+
+message ProductGetResponse {
+  tomlights.types.product.Product product = 1;
+}
+
+// images, details and variantAxes are full replacements, applied when listed
+// in updateMask or, without a mask, when non-empty. An empty familyId takes
+// the product out of its family. The SKU, system, type and model are fixed at
+// creation.
+message ProductUpdateRequest {
+  message Options {
+    optional google.protobuf.FieldMask updateMask = 1;
+    optional string etag = 2;
+  }
+  string id = 1 [(buf.validate.field).required = true, (buf.validate.field).string.uuid = true];
+  optional string name = 2 [(buf.validate.field).string.min_len = 1, (buf.validate.field).string.max_len = 120];
+  optional string slug = 3 [(buf.validate.field).string.pattern = "^[a-z0-9]+(-[a-z0-9]+)*$", (buf.validate.field).string.max_len = 140];
+  optional tomlights.types.product.ProductCategory category = 4 [
+    (buf.validate.field).enum.defined_only = true,
+    (buf.validate.field).enum.not_in = 0
+  ];
+  optional string shortDescription = 5 [(buf.validate.field).string.max_len = 300];
+  reserved 6;
+  reserved "sku";
+  repeated ProductImageInput images = 7 [(buf.validate.field).repeated.max_items = 10];
+  repeated ProductDetailInput details = 8 [(buf.validate.field).repeated.max_items = 50];
+  optional bool priceOnRequest = 9;
+  optional bool published = 10;
+  optional int32 sortPosition = 11 [(buf.validate.field).int32.gte = 0];
+  optional string familyId = 12 [(buf.validate.field).string.pattern = "^$|^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"];
+  repeated string variantAxes = 13 [
+    (buf.validate.field).repeated.max_items = 5,
+    (buf.validate.field).repeated.unique = true,
+    (buf.validate.field).repeated.items.string.min_len = 1,
+    (buf.validate.field).repeated.items.string.max_len = 60
+  ];
+  optional Options options = 99;
+}
+
+message ProductUpdateResponse {
+  tomlights.types.product.Product product = 1;
+}
+
+message ProductDeleteRequest {
+  message Options {
+    optional string etag = 1;
+  }
+  string id = 1 [(buf.validate.field).required = true, (buf.validate.field).string.uuid = true];
+  optional Options options = 99;
+}
+
+message ProductDeleteResponse {}
+
+message ProductsListRequest {
+  message Sort {
+    enum Field {
+      FIELD_SORT_POSITION = 0;
+      FIELD_CREATED_AT = 1;
+      FIELD_NAME = 2;
+    }
+    Field field = 1 [(buf.validate.field).enum.defined_only = true];
+    tomlights.types.common.SortDirection direction = 2;
+  }
+  optional Sort sort = 1;
+  optional tomlights.types.common.Pagination pagination = 2;
+  message Filter {
+    repeated tomlights.types.product.ProductCategory categories = 1 [
+      (buf.validate.field).repeated.unique = true,
+      (buf.validate.field).repeated.items.enum.defined_only = true,
+      (buf.validate.field).repeated.items.enum.not_in = 0
+    ];
+    optional bool published = 2;
+    // Matches name or SKU, case-insensitive substring.
+    optional string searchQuery = 3 [(buf.validate.field).string.max_len = 255];
+    optional tomlights.types.common.PeriodFilter createdAt = 4;
+    // Members of these families only.
+    repeated string familyIds = 5 [
+      (buf.validate.field).repeated.max_items = 200,
+      (buf.validate.field).repeated.items.string.uuid = true
+    ];
+    // One row per family (its head) plus standalone products.
+    bool familyHeadsOnly = 6;
+  }
+  optional Filter filter = 3;
+  message Options {
+    optional google.protobuf.FieldMask readMask = 1;
+    bool includeTotalCount = 2;
+  }
+  optional Options options = 99;
+}
+
+message ProductsListResponse {
+  repeated tomlights.types.product.Product items = 1;
+  // Populated only if includeTotalCount=true.
+  optional int64 total = 2;
+  // Empty when there are no more results.
+  optional string nextCursor = 3;
+}
+
+// Unknown or deleted ids are left out; items follow the order of ids.
+message ProductsGetBatchRequest {
+  repeated string ids = 1 [
+    (buf.validate.field).repeated.min_items = 1,
+    (buf.validate.field).repeated.max_items = 200,
+    (buf.validate.field).repeated.unique = true,
+    (buf.validate.field).repeated.items.string.uuid = true
+  ];
+}
+
+message ProductsGetBatchResponse {
+  repeated tomlights.types.product.Product items = 1;
+}

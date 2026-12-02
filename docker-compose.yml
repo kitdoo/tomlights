@@ -6,25 +6,6 @@ x-logging: &default-logging
     max-file: "${LOG_MAX_FILE:-5}"
 
 services:
-  mongo:
-    image: mongo:7
-    restart: unless-stopped
-    logging: *default-logging
-    # MONGO_INITDB_ROOT_USERNAME/PASSWORD come from .env.
-    env_file:
-      - .env
-    volumes:
-      - mongo_data:/data/db
-    # Published to localhost only, so `make run` / Compass can reach it.
-    # Set MONGO_PORT if 27017 is already taken on the host.
-    ports:
-      - "127.0.0.1:${MONGO_PORT:-27017}:27017"
-    healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
   backend:
     image: ghcr.io/kitdoo/tomlights:${IMAGE_TAG:-latest}
     build:
@@ -39,9 +20,14 @@ services:
     command: ["server", "run", "-c", "/app/configs"]
     volumes:
       - ./configs:/app/configs:ro
-    depends_on:
-      mongo:
-        condition: service_healthy
+      - uploads_data:/data/uploads
+    # MongoDB is not part of this stack: the backend joins the network of an
+    # existing standalone mongo (MONGO_NETWORK, service name "mongo") and
+    # uses its own database. Locally, docker-compose.local.yml adds a mongo
+    # service on that network instead.
+    networks:
+      - default
+      - mongo
     # No published ports: gRPC (7779) / HTTP (9080) are reached by web over
     # the compose-internal network only.
     healthcheck:
@@ -60,10 +46,13 @@ services:
       MONGODB__HOSTS: "[mongo:27017]"
       LOGGER__OUTPUT_FORMAT: json
       LOGGER__COLORIZED: "false"
-      # Use the standard /var/lib, /etc, ... paths inside the container.
+      APP__UPLOADS__DIR: /data/uploads
+      # Use the standard /var, /etc, ... paths inside the container; LIB_DIR
+      # (service-id file) is the directory the image makes writable for its
+      # unprivileged user.
       BIN_DIR: ""
       VAR_DIR: ""
-      LIB_DIR: ""
+      LIB_DIR: /var/lib/tomlights
       ETC_DIR: ""
 
   web:
@@ -76,12 +65,27 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+    # Keeps the Node server from starving mongo on a small VM.
+    mem_limit: ${WEB_MEM_LIMIT:-512m}
+    # Localhost only: the public site is reached through a TLS reverse proxy
+    # (nginx) on the host, which also appends X-Forwarded-For
+    # (TRUSTED_PROXY_HOPS=1). Set WEB_PORT if 3000 is already taken.
     ports:
-      - "${WEB_PORT:-3000}:3000"
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
     environment:
       NUXT_GRPC_BASE_URL: backend:7779
       NUXT_GRPC_TIMEOUT_MS: ${NUXT_GRPC_TIMEOUT_MS:-15000}
       NUXT_BACKEND_HTTP_URL: http://backend:9080
+      NUXT_PUBLIC_SITE_URL: ${SITE_URL:-http://localhost:3000}
+      NUXT_COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      # Proxies in front that append to X-Forwarded-For (login rate limit).
+      NUXT_TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-0}
+      NUXT_UPLOAD_MAX_BYTES: ${APP__UPLOADS__MAX_SIZE_BYTES:-5242880}
+
+networks:
+  mongo:
+    external: true
+    name: ${MONGO_NETWORK:-mongo}
 
 volumes:
-  mongo_data:
+  uploads_data:

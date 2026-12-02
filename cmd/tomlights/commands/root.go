@@ -26,11 +26,9 @@ func New() *cobra.Command {
 			Use:   "tomlights",
 			Short: "tomlights service",
 			Long: heredoc.Doc(`
-				tomlights is a Uber Fx / Cobra service skeleton built on go-atlas.
-
-				It boots MongoDB, TLS, metrics, tracing, and health-check
-				infrastructure, then exposes it through gRPC and HTTP servers with the
-				standard probe/metrics endpoints. Domain logic is added on top.
+				tomlights is the backend of the TOM lights landing site and admin
+				panel: catalog, products, prices with history, and the sales log,
+				served over gRPC (and HTTP for image uploads), backed by MongoDB.
 			`),
 			Example: heredoc.Doc(`
 				# Start the server

@@ -1,34 +1,61 @@
 # Application (business-domain) configuration.
-# All parameters are commented out by default (template mode).
 # Every value can also be set from the environment with double-underscore
-# nested keys, e.g. APP__SMTP__HOST, APP__RESEND__API_KEY (see .env.example).
+# nested keys, e.g. APP__ADMIN__USERNAME, APP__UPLOADS__DIR (see .env.example).
+# Secrets (password, sessionSecret) belong in the environment, not here.
 
 #app:
+#  # <object> The single admin login. Required (set it via APP__ADMIN__*).
+#  admin:
+#    # <string> Admin login name.
+#    username: "admin"
+#
+#    # <string> Admin password in plain text. Only its bcrypt hash is stored
+#    # (MongoDB "admins"), refreshed on every start.
+#    password: "..."  # 8+ characters; placeholders are rejected
+#
+#    # <string> HMAC secret for session tokens, at least 32 bytes.
+#    sessionSecret: "..."
+#
+#    # <duration> Session lifetime.
+#    # Default value: 12h
+#    sessionTtl: 12h
+#
+#  # <object> Product-image uploads (POST /v1/admin/uploads, served at /uploads/*).
+#  uploads:
+#    # <string> Storage directory. Default: <var-dir>/uploads
+#    dir: "./var/uploads"
+#
+#    # <int> Max size of one image in bytes.
+#    # Default value: 5242880 (5 MiB)
+#    maxSizeBytes: 5242880
+#
+#  # <object> Price computation.
+#  prices:
+#    # <duration> Look-back for the lowest price shown next to an active
+#    # discount (Serbian consumer protection / EU Omnibus).
+#    # Default value: 720h (30 days)
+#    lowestPriceWindow: 720h
+#
 #  # <object> Outbound SMTP for the email sender (internal/pkg/mailer).
 #  # Optional: when neither smtp nor resend is configured, sending returns
 #  # errs.ErrMailerNotConfigured instead of failing app boot. Once the
 #  # section exists, host/port/from are required.
 #  smtp:
-#    # <string> SMTP server hostname.
 #    host: "smtp.gmail.com"
-#
-#    # <int> SMTP server port. 587 (STARTTLS) and 465 (implicit TLS) are
-#    # both supported.
-#    # Default value: 587
 #    port: 587
-#
-#    # <string> SMTP auth username. Leave unset to disable auth.
 #    username: "you@example.com"
-#
-#    # <string> SMTP auth password (app password for Gmail/etc).
 #    password: "change-me"
-#
-#    # <string> From address emails are sent as.
 #    from: "no-reply@example.com"
 #
 #  # <object> Delivery through the Resend HTTP API. Takes precedence over
-#  # smtp when both are set (direct SMTP from cloud/VPS IPs is commonly
-#  # blackholed; an HTTPS API call is not).
+#  # smtp when both are set.
 #  resend:
 #    apiKey: "re_xxx"
 #    from: "no-reply@your-verified-domain.com"
+#
+#  # <object> Order inquiries from the site form (InquiryService.Send) are emailed
+#  # here through smtp/resend, with Reply-To set to the visitor. Optional:
+#  # without it the site's "Pošaljite upit" form reports that sending is
+#  # unavailable.
+#  inquiries:
+#    to: "shop@example.com"

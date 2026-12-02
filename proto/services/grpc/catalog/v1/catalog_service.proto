@@ -1,0 +1,63 @@
+syntax = "proto3";
+package tomlights.grpc.catalog.v1;
+
+import "buf/validate/validate.proto";
+import "types/common/common_pagination.proto";
+import "types/product/product.proto";
+
+option go_package = ".;catalogpb";
+
+// Public, read-only view of published products with computed prices.
+service CatalogService {
+  rpc Get (CatalogItemGetRequest) returns (CatalogItemGetResponse) {}
+  rpc List (CatalogItemsListRequest) returns (CatalogItemsListResponse) {}
+}
+
+// A published product with its price as of the request time. All price
+// fields are absent when the product has no price or priceOnRequest is set.
+message CatalogItem {
+  tomlights.types.product.Product product = 1;
+  // Basis points (amount * 100), VAT included.
+  optional int64 priceAmount = 2;
+  // Regular price the discount applies to; set only while a discount is active.
+  optional int64 oldPriceAmount = 3;
+  optional int32 discountPercentage = 4;
+  // Lowest effective price in the 30 days before the active discount started.
+  optional int64 lowestPrice30dAmount = 5;
+  optional int64 discountEndsAt = 6;
+  // All published family members (this item included), by sortPosition,
+  // each with its own price. Empty for a standalone product.
+  repeated CatalogItem variants = 7;
+}
+
+message CatalogItemGetRequest {
+  message Options {}
+  string id = 1 [(buf.validate.field).required = true, (buf.validate.field).string.uuid = true];
+  optional Options options = 99;
+}
+
+message CatalogItemGetResponse {
+  CatalogItem item = 1;
+}
+
+message CatalogItemsListRequest {
+  optional tomlights.types.common.Pagination pagination = 1;
+  message Filter {
+    repeated tomlights.types.product.ProductCategory categories = 1 [
+      (buf.validate.field).repeated.unique = true,
+      (buf.validate.field).repeated.items.enum.defined_only = true,
+      (buf.validate.field).repeated.items.enum.not_in = 0
+    ];
+  }
+  optional Filter filter = 2;
+  message Options {
+    bool includeTotalCount = 1;
+  }
+  optional Options options = 99;
+}
+
+message CatalogItemsListResponse {
+  repeated CatalogItem items = 1;
+  optional int64 total = 2;
+  optional string nextCursor = 3;
+}

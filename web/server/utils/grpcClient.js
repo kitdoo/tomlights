@@ -61,13 +61,18 @@ export function getServiceClient(protoFile, packagePath) {
  * @param {import('@grpc/grpc-js').Client} client
  * @param {string} methodName
  * @param {object} request
- * @param {{ token?: string }} [opts]
+ * @param {{ token?: string, clientIp?: string }} [opts]
  */
 export function grpcCall(client, methodName, request, opts = {}) {
   const config = useRuntimeConfig()
   const metadata = new grpc.Metadata()
   if (opts.token) {
     metadata.set('authorization', `Bearer ${opts.token}`)
+  }
+  // The backend rate-limits login per client IP and trusts this header
+  // because only this BFF can reach the gRPC port.
+  if (opts.clientIp) {
+    metadata.set('x-forwarded-for', opts.clientIp)
   }
   const deadline = new Date(Date.now() + (Number(config.grpc.timeoutMs) || 15000))
 

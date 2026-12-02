@@ -79,6 +79,19 @@ linters:
     generated: lax
     paths:
       - ".*_test\\.go"
+      # npm packages may ship stray .go files (e.g. flatted).
+      - "web/node_modules"
+    rules:
+      # Binary image parsing: the numbers are byte offsets and sizes of the
+      # JPEG, PNG and RIFF layouts.
+      - path: internal/pkg/imgmeta/
+        linters:
+          - mnd
+      # Page layout: the numbers are millimetres and points of the printed
+      # design (web/app/layouts/print.vue).
+      - path: internal/pkg/catalogpdf/
+        linters:
+          - mnd
 
 formatters:
   enable:

@@ -21,5 +21,8 @@ COPY --from=builder /app/.output ./.output
 # .proto files are loaded at runtime by @grpc/proto-loader (server/utils/grpcClient.js).
 COPY --from=builder /app/proto ./proto
 
+# Unprivileged user from the node image.
+USER node
+
 EXPOSE 3000
 CMD ["node", ".output/server/index.mjs"]

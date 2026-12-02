@@ -1,7 +1,31 @@
 # gRPC server configuration.
 # Defines settings for the gRPC server including interceptors and connection management.
-# All parameters are commented out by default (template mode).
-# Uncomment and configure as needed for your environment.
+# The reference template below is commented out; active values are at the top.
+
+# Active settings. Listener address and reflection come from the
+# environment (GRPC__LISTEN_ADDRESS, GRPC__REFLECTION); the full option
+# reference is the commented template below.
+#
+# go-atlas interceptors. Without them a panic in any handler kills the
+# process and failed calls leave no log line. Domain errors are mapped to
+# status codes in code (internal/transports/grpc/interceptors/errmap), the
+# auth, request validation and rate limiting interceptors are wired in
+# internal/fx/transport.go.
+grpc:
+  interceptors:
+    recovery:
+      enabled: true
+    requestId:
+      enabled: true
+      generateIfMissing: true
+    logger:
+      enabled: true
+      ignorePatterns:
+        - "^/grpc\\.health\\.v1\\..*"
+    metrics:
+      enabled: true
+      ignorePatterns:
+        - "^/grpc\\.health\\.v1\\..*"
 
 #grpc:
 #  # <string> Specifies the address to bind to for listening.

@@ -1,49 +1,109 @@
-:root {
-  --bg: #0f1115;
-  --panel: #171a21;
-  --text: #e6e8ee;
-  --muted: #8b93a7;
-  --ok: #3ecf8e;
-  --bad: #ef4444;
-  --accent: #f5b301;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+/*
+ * Mirror of app/design/tokens.js. The butter scale is built around
+ * accent.butter (#F6E7A1 = 300) and accent.butterDark (#E8D27A = 400) so
+ * Nuxt UI can use it as the primary palette.
+ */
+@theme static {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-butter-50: #fefcf3;
+  --color-butter-100: #fdf8e4;
+  --color-butter-200: #faf0c6;
+  --color-butter-300: #f6e7a1;
+  --color-butter-400: #e8d27a;
+  --color-butter-500: #d9bd55;
+  --color-butter-600: #bf9f36;
+  --color-butter-700: #9a7f2b;
+  --color-butter-800: #735f21;
+  --color-butter-900: #4d3f16;
+  --color-butter-950: #2b230c;
+
+  --color-ink: #2b2b2b;
+  --color-muted: #6b6b6b;
+  --color-subtle: #eeeeeb;
+  --color-line: #e5e5e5;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
 }
 
-* { box-sizing: border-box; }
+:root {
+  --ui-bg: #ffffff;
+  --ui-text: #2b2b2b;
+  --ui-text-highlighted: #2b2b2b;
+  --ui-text-muted: #6b6b6b;
+  --ui-border: #e5e5e5;
+  --ui-radius: 0.5rem;
+  /* Spec: badges, active states and fills use accent.butter, not shade 500. */
+  --ui-primary: var(--color-butter-300);
+}
+
+html {
+  scroll-behavior: smooth;
+}
 
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
+  background-color: #ffffff;
+  color: #2b2b2b;
+  font-family: var(--font-sans);
 }
 
-main {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 32px 16px;
+/* Shared container: 1280px (1800px on 2xl), 16px / 32px side padding. */
+.container-site {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+@media (min-width: 1024px) {
+  .container-site { padding-inline: 32px; }
+}
+@media (min-width: 1536px) {
+  .container-site { max-width: 1800px; }
 }
 
-.panel {
-  background: var(--panel);
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 16px;
+.text-hero {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.05;
+}
+@media (min-width: 1024px) {
+  .text-hero { font-size: 4rem; }
+}
+@media (min-width: 1280px) {
+  .text-hero { font-size: 5rem; }
 }
 
-.row { display: flex; justify-content: space-between; padding: 6px 0; }
-.ok { color: var(--ok); }
-.bad { color: var(--bad); }
-.muted { color: var(--muted); }
-
-button {
-  margin-top: 16px;
-  padding: 10px 18px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--accent);
-  color: #111;
+.text-section {
+  font-size: 2rem;
   font-weight: 600;
-  cursor: pointer;
+  line-height: 1.15;
+}
+@media (min-width: 1024px) {
+  .text-section { font-size: 2.5rem; }
 }
 
-button:disabled { opacity: 0.6; cursor: default; }
+/* Reveal-on-scroll (see useRevealOnScroll). */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

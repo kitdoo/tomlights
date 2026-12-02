@@ -160,13 +160,22 @@ proto-go: ## Generate Go protobuf bindings into proto/gen/go/
 	@if [ -z "$$(find proto -name '*.proto' -not -path 'proto/gen/*')" ]; then echo "no .proto files yet, skipping"; else cd proto && buf generate --template buf.gen.go.yaml; fi
 
 
+PROTO_STRIP_VALIDATE = perl -0pe 's/^import "buf\/validate\/validate.proto";\n//mg; s/\s*\[\s*\(buf\.validate.*?\];/;/sg'
+
 .PHONY: proto-sync-web
-proto-sync-web: ## Copy service .proto files into web/proto/ without buf.validate annotations (loaded at runtime by @grpc/proto-loader)
+proto-sync-web: ## Copy service .proto files (and the types/ they import) into web/proto/ without buf.validate annotations (loaded at runtime by @grpc/proto-loader)
 	@mkdir -p web/proto
+	@rm -rf web/proto/types
 	@for f in $$(find proto/services -name '*_service.proto' 2>/dev/null); do \
 		name=$$(basename $$f _service.proto).proto; \
-		perl -0pe 's/^import "buf\/validate\/validate.proto";\n//mg; s/\s*\[\(buf\.validate[^;]*\]//g' $$f > web/proto/$$name; \
+		$(PROTO_STRIP_VALIDATE) $$f > web/proto/$$name; \
 		echo "synced web/proto/$$name"; \
+	done
+	@for f in $$(find proto/types -name '*.proto' 2>/dev/null); do \
+		dst=web/proto/$${f#proto/}; \
+		mkdir -p $$(dirname $$dst); \
+		$(PROTO_STRIP_VALIDATE) $$f > $$dst; \
+		echo "synced $$dst"; \
 	done
 
 ##@ Run
@@ -175,9 +184,17 @@ proto-sync-web: ## Copy service .proto files into web/proto/ without buf.validat
 run: ## Run the backend locally (reads .env, configs/)
 	@go run ./cmd/${APP_NAME} server run -c ./configs
 
+.PHONY: catalog-texts
+catalog-texts: ## Copy the site texts into the catalog PDF package (after editing web/i18n/locales/sr.json)
+	@cp web/i18n/locales/sr.json internal/pkg/catalogpdf/assets/sr.json
+
+# Local stack: docker-compose.yml expects a shared mongo on the host;
+# docker-compose.local.yml adds one.
+COMPOSE_LOCAL := docker compose -f docker-compose.yml -f docker-compose.local.yml
+
 .PHONY: mongo-up
 mongo-up: ## Start only MongoDB in docker (localhost:27017)
-	@docker compose up -d mongo
+	@$(COMPOSE_LOCAL) up -d mongo
 
 .PHONY: web-install
 web-install: ## Install web (Nuxt) dependencies
@@ -189,11 +206,11 @@ web-dev: ## Run the web (Nuxt) dev server on :3000
 
 .PHONY: compose-up
 compose-up: ## Build and start the whole stack (mongo + backend + web) in docker
-	@docker compose up -d --build
+	@$(COMPOSE_LOCAL) up -d --build
 
 .PHONY: compose-down
 compose-down: ## Stop the docker stack
-	@docker compose down
+	@$(COMPOSE_LOCAL) down
 
 ##@ Docker
 

@@ -1,0 +1,40 @@
+syntax = "proto3";
+package tomlights.types.order;
+
+option go_package = "github.com/kitdoo/tomlights/proto/gen/go/types/order;orderpb";
+
+message Order {
+  string id = 1;
+  int64 createdAt = 2;
+  int64 updatedAt = 3;
+  optional int64 deletedAt = 4;
+  // "YYYY-NNNN".
+  string number = 5;
+  // Midnight Europe/Belgrade of the order date.
+  int64 orderedAt = 6;
+  OrderStatus status = 7;
+  optional int64 finishedAt = 8;
+  string customer = 9;
+  repeated OrderItem items = 10;
+  // Basis points (amount * 100).
+  int64 totalAmount = 11;
+  string note = 12;
+  string etag = 101;
+}
+
+// Product name and unit price are snapshots taken when the line was added.
+message OrderItem {
+  string productId = 1;
+  string productName = 2;
+  int64 quantity = 3;
+  // Basis points (amount * 100).
+  int64 unitPriceAmount = 4;
+  // Basis points (amount * 100).
+  int64 lineTotalAmount = 5;
+}
+
+enum OrderStatus {
+  ORDER_STATUS_UNSPECIFIED = 0;
+  ORDER_STATUS_CREATED = 1;
+  ORDER_STATUS_FINISHED = 2;
+}

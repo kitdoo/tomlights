@@ -1,0 +1,32 @@
+syntax = "proto3";
+package tomlights.grpc.inquiry.v1;
+
+import "buf/validate/validate.proto";
+
+option go_package = ".;inquirypb";
+
+// Public: a visitor's order inquiry from the site form — contact details,
+// the products by SKU with free-text quantities, and the project. The backend
+// emails it to the shop (app.inquiries.to) with Reply-To set to the visitor.
+// Nothing is stored.
+service InquiryService {
+  rpc Send (InquirySendRequest) returns (InquirySendResponse) {}
+}
+
+message InquiryItem {
+  // The product's SKU as the visitor typed or pasted it.
+  string sku = 1 [(buf.validate.field).required = true, (buf.validate.field).string.max_len = 64];
+  // Free text: "20 m", "10 kom.". Empty = not given.
+  string quantity = 2 [(buf.validate.field).string.max_len = 40];
+}
+
+message InquirySendRequest {
+  string name = 1 [(buf.validate.field).required = true, (buf.validate.field).string.max_len = 200];
+  string email = 2 [(buf.validate.field).required = true, (buf.validate.field).string.email = true, (buf.validate.field).string.max_len = 254];
+  string phone = 3 [(buf.validate.field).required = true, (buf.validate.field).string.max_len = 40];
+  // The project description: the space, a deadline, questions.
+  string message = 4 [(buf.validate.field).string.max_len = 4000];
+  repeated InquiryItem items = 5 [(buf.validate.field).repeated.min_items = 1, (buf.validate.field).repeated.max_items = 50];
+}
+
+message InquirySendResponse {}

@@ -1,5 +1,5 @@
 # Build stage
-FROM --platform=$BUILDPLATFORM golang:1.25-alpine AS builder
+FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS builder
 
 ARG LDFLAGS
 ARG COMPILER_FLAGS
@@ -45,5 +45,13 @@ RUN echo "#!/bin/sh" > /entrypoint.sh && \
     echo "set -e" >> /entrypoint.sh && \
     echo "exec /opt/bin/${APP_NAME} \$@" >> /entrypoint.sh && \
   chmod +x /entrypoint.sh
+
+# Runs as an unprivileged user. It writes only the service-id file (LIB_DIR)
+# and product images (the uploads volume, mounted at /data/uploads: a new
+# named volume takes this directory's owner).
+RUN addgroup -S app && adduser -S -G app -u 10001 app && \
+    mkdir -p /var/lib/tomlights /data/uploads && \
+    chown app:app /var/lib/tomlights /data/uploads
+USER app
 
 ENTRYPOINT ["/entrypoint.sh"]

@@ -1,0 +1,31 @@
+syntax = "proto3";
+package tomlights.grpc.inquiry.v1;
+
+
+option go_package = ".;inquirypb";
+
+// Public: a visitor's order inquiry from the site form — contact details,
+// the products by SKU with free-text quantities, and the project. The backend
+// emails it to the shop (app.inquiries.to) with Reply-To set to the visitor.
+// Nothing is stored.
+service InquiryService {
+  rpc Send (InquirySendRequest) returns (InquirySendResponse) {}
+}
+
+message InquiryItem {
+  // The product's SKU as the visitor typed or pasted it.
+  string sku = 1;
+  // Free text: "20 m", "10 kom.". Empty = not given.
+  string quantity = 2;
+}
+
+message InquirySendRequest {
+  string name = 1;
+  string email = 2;
+  string phone = 3;
+  // The project description: the space, a deadline, questions.
+  string message = 4;
+  repeated InquiryItem items = 5;
+}
+
+message InquirySendResponse {}

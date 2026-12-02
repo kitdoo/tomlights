@@ -3,31 +3,93 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-01-01',
   devtools: { enabled: true },
 
-  // app/ srcDir layout (pages, app.vue, ... under app/).
-  future: { compatibilityVersion: 4 },
+  app: {
+    head: {
+      htmlAttrs: { lang: 'sr-Latn' },
+      link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+      script: [{
+        // Runs before the page is parsed: the landing page always opens at the
+        // hero, so drop any #hash (the browser would jump to it) and stop the
+        // browser from restoring the last scroll position on reload.
+        tagPosition: 'head',
+        innerHTML: "if(location.pathname==='/'){history.scrollRestoration='manual';if(location.hash)history.replaceState(null,'','/'+location.search)}",
+      }],
+    },
+  },
 
   // Node.js server runtime is required — @grpc/grpc-js needs net/http2,
   // not available on edge/serverless presets.
   nitro: {
     preset: 'node-server',
+    routeRules: {
+      // Security headers on every response (HSTS is set by the TLS proxy):
+      // no framing (clickjacking on the admin), no MIME sniffing, no full
+      // URLs leaked to other sites, no device APIs.
+      '/**': {
+        headers: {
+          'x-frame-options': 'DENY',
+          'x-content-type-options': 'nosniff',
+          'referrer-policy': 'strict-origin-when-cross-origin',
+          'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+        },
+      },
+      // Landing page: SSR, served stale-while-revalidate for 5 minutes.
+      '/': { swr: 300 },
+      // Admin is a client-rendered app behind the session cookie.
+      '/admin/**': { ssr: false, headers: { 'cache-control': 'no-store' } },
+      // Built from the whole catalog (one gRPC sweep), so cached for an hour.
+      '/sitemap.xml': { swr: 3600 },
+      '/llms.txt': { swr: 3600 },
+      '/images/**': { headers: { 'cache-control': 'public, max-age=2592000' } },
+      // Printed documents (scripts/print-pdf.mjs): always fresh, not indexed.
+      '/print/**': { headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' } },
+    },
   },
 
-  modules: ['@pinia/nuxt'],
+  modules: ['@nuxt/ui', '@nuxt/image', '@nuxtjs/i18n'],
 
   css: ['~/assets/css/main.css'],
 
   components: [{ path: '~/components', pathPrefix: false }],
 
+  // Static images under public/ go through ipx (WebP, resized); uploaded
+  // product images are served as-is from /uploads/** (see server/routes).
+  image: {
+    quality: 80,
+  },
+
+  i18n: {
+    locales: [{ code: 'sr', language: 'sr-Latn-RS', file: 'sr.json' }],
+    defaultLocale: 'sr',
+    langDir: 'locales',
+    strategy: 'no_prefix',
+  },
+
   runtimeConfig: {
-    // Private — server routes only (server/api/**), never reaches the
-    // browser bundle. Overridable with NUXT_GRPC_BASE_URL, etc.
+    // Private — server routes only (server/**), never reaches the browser
+    // bundle. Overridable with NUXT_GRPC_BASE_URL, NUXT_BACKEND_HTTP_URL, ...
     grpc: {
       baseUrl: '',
       timeoutMs: 15000,
     },
+    // Backend HTTP server: product images and the catalog PDF.
     backendHttpUrl: '',
+    // Reverse proxies in front of Nuxt that append to X-Forwarded-For
+    // (NUXT_TRUSTED_PROXY_HOPS). 0 = Nuxt is reached directly and the header
+    // is ignored; 1 = one nginx/Caddy/Traefik in front. Used for the login
+    // rate limit, so a wrong (too high) value lets clients spoof their IP.
+    trustedProxyHops: 0,
+    // Max size of one uploaded image (NUXT_UPLOAD_MAX_BYTES); keep equal to
+    // the backend's APP__UPLOADS__MAX_SIZE_BYTES.
+    uploadMaxBytes: 5242880,
+    // Session cookie "Secure" flag; only turn off for plain-HTTP testing on
+    // a non-localhost host (NUXT_COOKIE_SECURE=false).
+    cookieSecure: true,
     public: {
-      appName: 'TomLights',
+      appName: 'TOM lights',
+      // Absolute origin, no trailing slash, for Open Graph / JSON-LD URLs
+      // (NUXT_PUBLIC_SITE_URL).
+      siteUrl: '',
     },
   },
 })

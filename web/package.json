@@ -7,15 +7,19 @@
     "dev": "nuxt dev --port 3000",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "pdf": "node scripts/print-pdf.mjs"
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.10.0",
     "@grpc/proto-loader": "^0.7.13",
-    "@pinia/nuxt": "^0.9.0",
-    "nuxt": "^3.15.0",
-    "pinia": "^2.3.0",
+    "@iconify-json/lucide": "^1.2.121",
+    "@nuxt/image": "^2.2.1",
+    "@nuxt/ui": "^4.13.0",
+    "@nuxtjs/i18n": "^10.6.0",
+    "nuxt": "^4.6.4",
     "vue": "^3.5.0",
-    "vue-router": "^4.5.0"
+    "vue-router": "^4.5.0",
+    "zod": "^4.6.7"
   }
 }

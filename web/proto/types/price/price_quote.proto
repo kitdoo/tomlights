@@ -1,0 +1,18 @@
+syntax = "proto3";
+package tomlights.types.price;
+
+option go_package = "github.com/kitdoo/tomlights/proto/gen/go/types/price;pricepb";
+
+// A product's price at one moment, computed from its price records.
+// Amounts are basis points (amount * 100), VAT included.
+message PriceQuote {
+  string productId = 1;
+  // Price in effect: the discounted price while a discount is active.
+  int64 priceAmount = 2;
+  // Regular price the discount applies to; set only while a discount is active.
+  optional int64 oldPriceAmount = 3;
+  optional int32 discountPercentage = 4;
+  // Lowest effective price in the window before the active discount started.
+  optional int64 lowestPrice30dAmount = 5;
+  optional int64 discountEndsAt = 6;
+}

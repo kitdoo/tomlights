@@ -1,0 +1,10 @@
+syntax = "proto3";
+package tomlights.types.common;
+
+
+option go_package = "github.com/kitdoo/tomlights/proto/gen/go/types/common;commonpb";
+
+message Pagination {
+  int64 limit = 1;
+  optional string cursor = 2;
+}

@@ -1,0 +1,91 @@
+syntax = "proto3";
+package tomlights.types.product;
+
+option go_package = "github.com/kitdoo/tomlights/proto/gen/go/types/product;productpb";
+
+// Carries no price — prices live in PriceRecord.
+message Product {
+  string id = 1;
+  int64 createdAt = 2;
+  int64 updatedAt = 3;
+  optional int64 deletedAt = 4;
+  string slug = 5;
+  // Generated on create (TL_{SYSTEM}_{TYPE}[_{MODEL}]_{params}) and never
+  // changed; a deleted product's SKU ends with its deletion time
+  // (_YYYYMMDDhhmmss, UTC).
+  optional string sku = 6;
+  string name = 7;
+  string shortDescription = 8;
+  ProductCategory category = 9;
+  // Display order; the first image is the main one.
+  repeated ProductImage images = 10;
+  // Display order.
+  repeated ProductDetail details = 11;
+  bool priceOnRequest = 12;
+  bool published = 13;
+  int32 sortPosition = 14;
+  // Products sharing a familyId are variants of one item and show as one
+  // catalog card. Absent = standalone product.
+  optional string familyId = 15;
+  // Detail labels that vary across the family, e.g. ["Snaga", "Boja"]; the
+  // same on every member. A variant's values are its details with these labels.
+  repeated string variantAxes = 16;
+  // Derived, read-only: the one member the catalog lists for the family
+  // (published, lowest sortPosition). Always true for standalone products.
+  bool familyHead = 17;
+  // Set on create (a variant adopts its family's) and fixed afterwards,
+  // like the SKU they build.
+  ProductSystem system = 18;
+  ProductType type = 19;
+  // Optional short code telling apart products of the same system and
+  // type, e.g. "FOLD", "SURFACE", "YZ8116".
+  string model = 20;
+  string etag = 101;
+}
+
+message ProductImage {
+  // Path under the uploads root, e.g. "/uploads/<file>".
+  string path = 1;
+  string alt = 2;
+}
+
+message ProductDetail {
+  string label = 1;
+  string value = 2;
+}
+
+enum ProductCategory {
+  PRODUCT_CATEGORY_UNSPECIFIED = 0;
+  PRODUCT_CATEGORY_LIGHTS = 1;
+  PRODUCT_CATEGORY_TRACKS = 2;
+  PRODUCT_CATEGORY_CONTROL = 3;
+  PRODUCT_CATEGORY_OTHER = 4;
+  // Downlights and other non-track luminaires.
+  PRODUCT_CATEGORY_MORE = 5;
+}
+
+// The track system a product fits; its code starts the SKU.
+enum ProductSystem {
+  PRODUCT_SYSTEM_UNSPECIFIED = 0;
+  // No track system (downlights): "NS".
+  PRODUCT_SYSTEM_NONE = 1;
+  // Main magnetic 48 V system, 20 mm track: "MAG48".
+  PRODUCT_SYSTEM_MAG48 = 2;
+  // Smart 95–260 V system, 25 mm track: "MAG220".
+  PRODUCT_SYSTEM_MAG220 = 3;
+}
+
+// The product type; its code follows the system in the SKU.
+enum ProductType {
+  PRODUCT_TYPE_UNSPECIFIED = 0;
+  PRODUCT_TYPE_TRACK = 1;
+  PRODUCT_TYPE_LIGHT_SPOT = 2;
+  PRODUCT_TYPE_LIGHT_LINEAR = 3;
+  PRODUCT_TYPE_LIGHT_GRID = 4;
+  PRODUCT_TYPE_LIGHT_PENDANT = 5;
+  PRODUCT_TYPE_LIGHT_DOWN = 6;
+  PRODUCT_TYPE_CONNECTOR = 7;
+  PRODUCT_TYPE_POWER = 8;
+  PRODUCT_TYPE_CONTROL = 9;
+  PRODUCT_TYPE_ACCESSORY = 10;
+}

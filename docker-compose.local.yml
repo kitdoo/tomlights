@@ -1,0 +1,46 @@
+# Local stack: adds a standalone MongoDB in place of the shared one the
+# production VM provides. Used by `make mongo-up` / `make compose-up`:
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "${LOG_MAX_SIZE:-10m}"
+        max-file: "${LOG_MAX_FILE:-5}"
+    # MONGO_INITDB_ROOT_USERNAME/PASSWORD come from .env.
+    env_file:
+      - .env
+    # WiredTiger cache is capped (MONGO_CACHE_GB, default 0.25): the default
+    # takes half of the RAM.
+    command: ["mongod", "--wiredTigerCacheSizeGB", "${MONGO_CACHE_GB:-0.25}"]
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - mongo
+    # Published to localhost only, so `make run` / Compass can reach it.
+    # Set MONGO_PORT if 27017 is already taken on the host.
+    ports:
+      - "127.0.0.1:${MONGO_PORT:-27017}:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  backend:
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+networks:
+  mongo:
+    external: false
+    name: tomlights_mongo
+
+volumes:
+  mongo_data:

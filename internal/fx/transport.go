@@ -11,6 +11,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"go.uber.org/fx"
 
+	"github.com/altessa-s/go-atlas/observability/metrics"
 	"github.com/altessa-s/go-atlas/observability/tracing"
 	"github.com/altessa-s/go-atlas/transport/grpc/handlers/health"
 	"github.com/altessa-s/go-atlas/transport/grpc/handlers/serviceinfo"
@@ -18,6 +19,9 @@ import (
 	"github.com/altessa-s/go-atlas/transport/grpc/interceptors/protovalidator"
 
 	"github.com/kitdoo/tomlights/internal/pkg/appconfig"
+	"github.com/kitdoo/tomlights/internal/services/auth"
+	"github.com/kitdoo/tomlights/internal/transports/grpc/interceptors/errmap"
+	"github.com/kitdoo/tomlights/internal/transports/grpc/interceptors/ratelimit"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -35,6 +39,7 @@ import (
 	httphealth "github.com/altessa-s/go-atlas/transport/http/server/handlers/health"
 	httpping "github.com/altessa-s/go-atlas/transport/http/server/handlers/ping"
 	httpwriter "github.com/altessa-s/go-atlas/transport/http/server/writer"
+	grpcauth "github.com/kitdoo/tomlights/internal/transports/grpc/interceptors/auth"
 )
 
 // httpInternalPrefix mirrors the default internal prefix used by the
@@ -50,7 +55,10 @@ func TransportsModule() fx.Option {
 		fx.Provide(AsGRPCHandler(newServiceInfoHandler)),
 		fx.Provide(AsGRPCHandler(health.New)),
 
+		fx.Provide(AsGRPCInterceptor(errmap.New)),
 		fx.Provide(AsGRPCInterceptor(newProtoValidatorInterceptor)),
+		fx.Provide(AsGRPCInterceptor(newAuthInterceptor)),
+		fx.Provide(AsGRPCInterceptor(ratelimit.New)),
 
 		fx.Invoke(fx.Annotate(registerGRPCHandlers, fx.ParamTags(`group:"grpc-interceptors"`, `group:"grpc-handlers"`))),
 
@@ -86,6 +94,7 @@ func newGRPCServer(
 	cfg *appconfig.Config,
 	providers *tlsproviders.Providers,
 	tracer tracing.Tracer,
+	collector metrics.Collector,
 	hc *obshealth.Coordinator,
 	lc fx.Lifecycle,
 ) (*grpcserver.Server, error) {
@@ -95,8 +104,12 @@ func newGRPCServer(
 		UseLogger(logger).
 		UseTlsProviders(providers).
 		UseTracer(tracer).
+		UseCollector(collector).
 		UseHealthChecker(&healthAdapter{hc}).
-		WithInterceptors().
+		// Config-driven interceptors (configs/grpc.yaml). The built-in buf
+		// validator is excluded: newProtoValidatorInterceptor replaces it
+		// with "<field>: <reason>" messages the web BFF maps to form fields.
+		WithInterceptors(protovalidator.ID).
 		Build()
 	if err != nil {
 		return nil, coreerrs.WrapOperation(err, "create gRPC server")
@@ -111,6 +124,7 @@ func newHTTPServer(
 	cfg *appconfig.Config,
 	providers *tlsproviders.Providers,
 	tracer tracing.Tracer,
+	collector metrics.Collector,
 	hc *obshealth.Coordinator,
 	lc fx.Lifecycle,
 ) (*httpserver.Server, error) {
@@ -122,6 +136,7 @@ func newHTTPServer(
 		UseLogger(slog.Default().With(slogx.Module("http"))).
 		UseTlsProviders(providers).
 		UseTracer(tracer).
+		UseCollector(collector).
 		WithMiddlewares().
 		WithoutBuiltinHandlers()
 
@@ -189,4 +204,10 @@ func newProtoValidatorInterceptor() (interceptors.ServerInterceptor, error) {
 	})
 
 	return protovalidator.ServerInterceptor(validatorFn), nil
+}
+
+// newAuthInterceptor requires an admin bearer token on every non-public
+// method (see grpcauth.PublicMethods).
+func newAuthInterceptor(svc auth.Service) interceptors.ServerInterceptor {
+	return grpcauth.New(svc)
 }

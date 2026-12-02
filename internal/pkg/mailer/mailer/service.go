@@ -8,6 +8,7 @@ import (
 	"crypto/tls"
 	"encoding/base64"
 	"fmt"
+	"mime"
 	"net/smtp"
 	"strings"
 	"time"
@@ -76,13 +77,14 @@ func (s *Service) Send(ctx context.Context, msg mailersvc.Message) error {
 func buildMessage(from string, msg mailersvc.Message) []byte {
 	displayFrom := from
 	if msg.FromName != "" {
-		displayFrom = fmt.Sprintf("%s <%s>", msg.FromName, from)
+		// RFC 2047: non-ASCII header text ("Đorđe", "šifra") must be encoded.
+		displayFrom = fmt.Sprintf("%s <%s>", mime.QEncoding.Encode("utf-8", msg.FromName), from)
 	}
 
 	var b strings.Builder
 	fmt.Fprintf(&b, "From: %s\r\n", displayFrom)
 	fmt.Fprintf(&b, "To: %s\r\n", msg.To)
-	fmt.Fprintf(&b, "Subject: %s\r\n", msg.Subject)
+	fmt.Fprintf(&b, "Subject: %s\r\n", mime.QEncoding.Encode("utf-8", msg.Subject))
 	fmt.Fprintf(&b, "Date: %s\r\n", time.Now().Format(time.RFC1123Z))
 	fmt.Fprintf(&b, "Message-ID: %s\r\n", newMessageID(from))
 	if msg.ReplyTo != "" {
@@ -92,6 +94,7 @@ func buildMessage(from string, msg mailersvc.Message) []byte {
 
 	if len(msg.Attachments) == 0 {
 		b.WriteString("Content-Type: text/plain; charset=\"utf-8\"\r\n")
+		b.WriteString("Content-Transfer-Encoding: 8bit\r\n")
 		b.WriteString("\r\n")
 		b.WriteString(msg.Body)
 		return []byte(b.String())

@@ -12,7 +12,7 @@ import (
 )
 
 // Config is the top-level configuration of the service. Node, MongoDB,
-// and Grpc are required at boot; every other subsystem is optional
+// Grpc, and App are required at boot; every other subsystem is optional
 // and is silently skipped when its section is absent.
 type Config struct {
 	// Logger configuration for the service.
@@ -38,7 +38,8 @@ type Config struct {
 	Observability *config.Observability `yaml:"observability" default:"-"`
 
 	// App holds business-domain configuration that has no go-atlas infra
-	// counterpart (outbound email, ...). Optional.
+	// counterpart (admin login, uploads, prices, outbound email). Required:
+	// app.admin carries the only login.
 	App *AppConfig `yaml:"app" default:"-"`
 }
 
@@ -79,7 +80,7 @@ func (c *Config) Validate() error {
 		validation.Field(&c.Grpc, validation.Required),
 		validation.Field(&c.Http, validation.NilOrNotEmpty),
 		validation.Field(&c.Observability, validation.NilOrNotEmpty),
-		validation.Field(&c.App, validation.NilOrNotEmpty),
+		validation.Field(&c.App, validation.Required),
 	)
 }
 

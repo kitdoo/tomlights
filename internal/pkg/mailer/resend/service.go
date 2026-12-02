@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"time"
 
 	"github.com/kitdoo/tomlights/internal/errs"
 
@@ -24,6 +25,9 @@ const (
 	// errorBodyLimit caps how much of a non-2xx response body is quoted
 	// back in the returned error.
 	errorBodyLimit = 4096
+	// requestTimeout bounds one API call even when the caller's context has
+	// no deadline.
+	requestTimeout = 30 * time.Second
 )
 
 var _ mailersvc.Service = (*Service)(nil)
@@ -44,7 +48,7 @@ type Service struct {
 // New builds a Service. cfg == nil yields a Service whose Send always
 // returns errs.ErrMailerNotConfigured — see AppConfig.Resend being optional.
 func New(cfg *Config) *Service {
-	return &Service{cfg: cfg, client: &http.Client{}}
+	return &Service{cfg: cfg, client: &http.Client{Timeout: requestTimeout}}
 }
 
 type sendAttachment struct {

@@ -1,0 +1,28 @@
+syntax = "proto3";
+package tomlights.types.price;
+
+option go_package = "github.com/kitdoo/tomlights/proto/gen/go/types/price;pricepb";
+
+// Immutable once created.
+message PriceRecord {
+  string id = 1;
+  int64 createdAt = 2;
+  int64 updatedAt = 3;
+  optional int64 deletedAt = 4;
+  string productId = 5;
+  PriceKind kind = 6;
+  // Final price of this record, basis points (amount * 100), VAT included.
+  int64 priceAmount = 7;
+  // Discount records only.
+  int32 discountPercentage = 8;
+  int64 startsAt = 9;
+  // Discount records only; absent = open-ended.
+  optional int64 endsAt = 10;
+  string etag = 101;
+}
+
+enum PriceKind {
+  PRICE_KIND_UNSPECIFIED = 0;
+  PRICE_KIND_REGULAR = 1;
+  PRICE_KIND_DISCOUNT = 2;
+}
