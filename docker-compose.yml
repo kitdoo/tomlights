@@ -6,7 +6,9 @@ x-logging: &default-logging
     max-file: "${LOG_MAX_FILE:-5}"
 
 services:
-  backend:
+  # Not just "backend": the service name is a DNS alias on every network the
+  # container joins, and the shared mongo network may already have one.
+  tomlights-backend:
     image: ghcr.io/kitdoo/tomlights:${IMAGE_TAG:-latest}
     build:
       context: .
@@ -63,7 +65,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
     depends_on:
-      backend:
+      tomlights-backend:
         condition: service_healthy
     # Keeps the Node server from starving mongo on a small VM.
     mem_limit: ${WEB_MEM_LIMIT:-512m}
@@ -73,9 +75,9 @@ services:
     ports:
       - "127.0.0.1:${WEB_PORT:-3000}:3000"
     environment:
-      NUXT_GRPC_BASE_URL: backend:7779
+      NUXT_GRPC_BASE_URL: tomlights-backend:7779
       NUXT_GRPC_TIMEOUT_MS: ${NUXT_GRPC_TIMEOUT_MS:-15000}
-      NUXT_BACKEND_HTTP_URL: http://backend:9080
+      NUXT_BACKEND_HTTP_URL: http://tomlights-backend:9080
       NUXT_PUBLIC_SITE_URL: ${SITE_URL:-http://localhost:3000}
       NUXT_COOKIE_SECURE: ${COOKIE_SECURE:-true}
       # Proxies in front that append to X-Forwarded-For (login rate limit).
