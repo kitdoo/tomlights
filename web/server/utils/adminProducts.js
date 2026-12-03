@@ -21,7 +21,7 @@ export async function currentPrices(event, productIds) {
  * is always generated. */
 export function productFields(fields = {}) {
   const out = {}
-  for (const key of ['name', 'slug', 'category', 'system', 'type', 'model', 'shortDescription', 'priceOnRequest', 'published', 'sortPosition']) {
+  for (const key of ['name', 'slug', 'category', 'system', 'type', 'model', 'shortDescription', 'priceOnRequest', 'published', 'featured', 'sortPosition']) {
     if (fields[key] !== undefined) out[key] = fields[key]
   }
   if (Array.isArray(fields.images)) {

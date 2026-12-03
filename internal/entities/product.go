@@ -117,6 +117,9 @@ type Product struct {
 	PriceOnRequest bool
 	Published      bool
 	SortPosition   int32
+	// Featured marks a product already ordered for a realized project: the
+	// catalog lists it first. A family field, the same on every member.
+	Featured bool
 	// FamilyID links variants of one item; nil = standalone product.
 	FamilyID *string
 	// VariantAxes are the detail labels that vary across the family, the
@@ -218,6 +221,7 @@ type ProductCreate struct {
 	PriceOnRequest   bool
 	Published        bool
 	SortPosition     int32
+	Featured         bool
 	FamilyID         *string `normalize:"trim,nil_on_empty"`
 	VariantAxes      []string
 }
@@ -245,6 +249,7 @@ type ProductUpdate struct {
 	PriceOnRequest   *bool
 	Published        *bool
 	SortPosition     *int32
+	Featured         *bool
 	FamilyID         *string `normalize:"trim"`
 	VariantAxes      []string
 	Etag             *string `normalize:"trim,nil_on_empty"` // client OCC precondition
@@ -279,6 +284,8 @@ type ProductDelete struct {
 type ProductsListSortField int32
 
 const (
+	// ProductsListSortFieldSortPosition is the catalog order: featured
+	// products first, then SortPosition, then creation (oldest first).
 	ProductsListSortFieldSortPosition ProductsListSortField = iota
 	ProductsListSortFieldCreatedAt
 	ProductsListSortFieldName

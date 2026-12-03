@@ -8,6 +8,7 @@ package pricepb
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+
 	common "github.com/kitdoo/tomlights/proto/gen/go/types/common"
 	price "github.com/kitdoo/tomlights/proto/gen/go/types/price"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"

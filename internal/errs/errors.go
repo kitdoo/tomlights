@@ -43,6 +43,9 @@ var (
 	// ErrOrderNotFound is returned when an order lookup finds no active row.
 	ErrOrderNotFound = errors.New("order not found")
 
+	// ErrFaqNotFound is returned when a FAQ lookup finds no active row.
+	ErrFaqNotFound = errors.New("faq not found")
+
 	// ErrOrderItemPriceMissing is returned when an order line has no unit
 	// price given and its product has no price on the order date.
 	ErrOrderItemPriceMissing = errors.New("order item has no price")

@@ -27,7 +27,7 @@ const validFrom = printDate('day')
       </div>
     </header>
 
-    <PrintPriceList :groups="groups" partner class="mt-[6mm]" />
+    <PrintPriceList :groups="groups" class="mt-[6mm]" />
 
     <section class="keep mt-[8mm] text-[8.5pt]">
       <PrintContacts />

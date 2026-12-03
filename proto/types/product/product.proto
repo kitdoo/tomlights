@@ -38,8 +38,11 @@ message Product {
   ProductSystem system = 18;
   ProductType type = 19;
   // Optional short code telling apart products of the same system and
-  // type, e.g. "FOLD", "SURFACE", "YZ8116".
+  // type, e.g. "FOLD", "SURFACE", "ROUND".
   string model = 20;
+  // Already ordered for a realized project: listed first in the catalog
+  // (then by sortPosition). The same on every member of a family.
+  bool featured = 21;
   string etag = 101;
 }
 

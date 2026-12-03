@@ -1,0 +1,101 @@
+syntax = "proto3";
+package tomlights.grpc.faq.v1;
+
+import "google/protobuf/field_mask.proto";
+import "types/common/common_pagination.proto";
+import "types/common/common_sort_direction.proto";
+import "types/faq/faq.proto";
+
+option go_package = ".;faqpb";
+
+// Frequently asked questions: an internal answer base for consulting
+// customers, managed in the admin only.
+service FaqService {
+  rpc Create (FaqCreateRequest) returns (FaqCreateResponse) {}
+  rpc Get (FaqGetRequest) returns (FaqGetResponse) {}
+  rpc Update (FaqUpdateRequest) returns (FaqUpdateResponse) {}
+  rpc Delete (FaqDeleteRequest) returns (FaqDeleteResponse) {}
+  rpc List (FaqsListRequest) returns (FaqsListResponse) {}
+}
+
+message FaqCreateRequest {
+  message Options {
+    optional google.protobuf.FieldMask readMask = 1;
+  }
+  string question = 1;
+  string answer = 2;
+  int32 sortPosition = 4;
+  optional Options options = 99;
+}
+
+message FaqCreateResponse {
+  tomlights.types.faq.Faq faq = 1;
+}
+
+message FaqGetRequest {
+  message Options {
+    optional google.protobuf.FieldMask readMask = 1;
+  }
+  string id = 1;
+  optional Options options = 99;
+}
+
+message FaqGetResponse {
+  tomlights.types.faq.Faq faq = 1;
+}
+
+message FaqUpdateRequest {
+  message Options {
+    optional google.protobuf.FieldMask updateMask = 1;
+    optional string etag = 2;
+  }
+  string id = 1;
+  optional string question = 2;
+  optional string answer = 3;
+  optional int32 sortPosition = 5;
+  optional Options options = 99;
+}
+
+message FaqUpdateResponse {
+  tomlights.types.faq.Faq faq = 1;
+}
+
+message FaqDeleteRequest {
+  message Options {
+    optional string etag = 1;
+  }
+  string id = 1;
+  optional Options options = 99;
+}
+
+message FaqDeleteResponse {}
+
+message FaqsListRequest {
+  message Sort {
+    enum Field {
+      FIELD_SORT_POSITION = 0;
+      FIELD_CREATED_AT = 1;
+    }
+    Field field = 1;
+    tomlights.types.common.SortDirection direction = 2;
+  }
+  optional Sort sort = 1;
+  optional tomlights.types.common.Pagination pagination = 2;
+  message Filter {
+    // Every word must occur in the question; case and Serbian diacritics
+    // are ignored ("sina" finds "šina").
+    optional string searchQuery = 2;
+  }
+  optional Filter filter = 3;
+  message Options {
+    optional google.protobuf.FieldMask readMask = 1;
+    bool includeTotalCount = 2;
+  }
+  optional Options options = 99;
+}
+
+message FaqsListResponse {
+  repeated tomlights.types.faq.Faq items = 1;
+  optional int64 total = 2;
+  optional string nextCursor = 3;
+}

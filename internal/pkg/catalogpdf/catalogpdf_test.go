@@ -17,19 +17,19 @@ func ptr[T any](v T) *T { return &v }
 
 func sampleItems() []*entities.CatalogItem {
 	family := "fam"
-	member := func(id, power string, price int64) *entities.CatalogItem {
+	member := func(id, power, dims string, price int64) *entities.CatalogItem {
 		return &entities.CatalogItem{
 			Product: &entities.Product{
 				ID: id, Name: "Magnetni spot 48V", SKU: ptr("TL_MAG48_LIGHT_SPOT_" + strings.ReplaceAll(power, " ", "")),
 				ShortDescription: "Usmereni spot sa Bridgelux izvorom.",
 				Category:         entities.ProductCategoryLights, FamilyID: &family, VariantAxes: []string{"Snaga"},
-				Details: []entities.ProductDetail{{Label: "Boja", Value: "crna"}, {Label: "Snaga", Value: power}, {Label: "Sistem", Value: "Magnetni 48 V"}},
+				Details: []entities.ProductDetail{{Label: "Boja", Value: "crna"}, {Label: "Snaga", Value: power}, {Label: "Sistem", Value: "Magnetni 48 V"}, {Label: "Dimenzije", Value: dims}},
 				Images:  []entities.ProductImage{{Path: "/uploads/spot.jpg"}},
 			},
 			Quote: &entities.PriceQuote{PriceAmount: price},
 		}
 	}
-	m20, m12 := member("b", "20 W", 539000), member("a", "12 W", 429000)
+	m20, m12 := member("b", "20 W", "Ø 60 × L 145 mm", 539000), member("a", "12 W", "Ø 48 × L 118 mm", 429000)
 	head := *m12
 	head.Variants = []*entities.CatalogItem{m20, m12}
 	rail := &entities.CatalogItem{Product: &entities.Product{
@@ -66,8 +66,12 @@ func TestRender(t *testing.T) {
 func TestPrintFamilyOrdersVariants(t *testing.T) {
 	items := sampleItems()
 	f := printFamily(items[1])
-	if len(f.rows) != 2 || f.rows[0].variant != "12 W" || f.rows[1].variant != "20 W" {
+	// Dimenzije differs per member: printed in the row, not among the details.
+	if len(f.rows) != 2 || f.rows[0].variant != "12 W · Ø 48 × L 118 mm" || f.rows[1].variant != "20 W · Ø 60 × L 145 mm" {
 		t.Fatalf("rows = %+v", f.rows)
+	}
+	if slices.ContainsFunc(f.details, func(d printDetail) bool { return d.label == "Dimenzije" }) {
+		t.Fatalf("details = %+v", f.details)
 	}
 	if f.details[0].label != "Sistem" || !slices.Equal(f.details[1].values, []string{"12 W", "20 W"}) || f.details[2].label != "Boja" {
 		t.Fatalf("details = %+v", f.details)

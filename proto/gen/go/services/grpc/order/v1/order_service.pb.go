@@ -8,6 +8,7 @@ package orderpb
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+
 	common "github.com/kitdoo/tomlights/proto/gen/go/types/common"
 	order "github.com/kitdoo/tomlights/proto/gen/go/types/order"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"

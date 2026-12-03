@@ -1,14 +1,13 @@
 <script setup>
-// The order inquiry as an email to the shop: a greeting from the team, then
-// an email the visitor writes — To: the shop's address, From: their email,
-// name and phone, the products picked from the catalog (the "+" on a card or
+// The order inquiry as an email the visitor writes to the shop — To: the
+// shop's address, From: their email, name and phone, the products picked from the catalog (the "+" on a card or
 // "Dodaj proizvode" here) with free-text quantities, and the project.
 // POST /api/inquiry emails it to the shop with Reply-To set to the visitor.
 // Validated with the schema the server uses (shared/utils/inquirySchema.js).
-import { contacts, telHref } from '~/config/site.js'
+import { contacts } from '~/config/site.js'
 
 const { t } = useI18n()
-const { rows, removeRow, reset, scrollToForm } = useInquiry()
+const { rows, removeRow, reset, focusRow } = useInquiry()
 
 const schema = computed(() => inquirySchema((key) => t(`inquiry.errors.${key}`)))
 const form = reactive({ email: '', phone: '', name: '', items: rows, message: '' })
@@ -22,7 +21,7 @@ const canAdd = computed(() => rows.value.length < INQUIRY_MAX_ITEMS)
 
 // After the picker: focus the first added row's quantity.
 function onPicked(added) {
-  if (added.length) scrollToForm(added[0])
+  if (added.length) nextTick(() => focusRow(added[0]))
 }
 
 const ERRORS = {
@@ -48,20 +47,10 @@ async function send(event) {
 </script>
 
 <template>
-  <div :id="anchor" class="mx-auto max-w-2xl scroll-mt-20">
-    <!-- The team's greeting -->
-    <div class="flex items-end gap-3">
-      <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold tracking-wide text-white" aria-hidden="true">TOM</span>
-      <div class="rounded-2xl rounded-bl-sm bg-subtle px-5 py-4">
-        <p class="font-semibold">{{ t('inquiry.greeting') }}</p>
-        <p class="mt-1 leading-relaxed text-muted">{{ t('inquiry.greetingText', { email: contacts.email }) }}</p>
-      </div>
-    </div>
-
+  <div :id="anchor">
     <!-- Sent: the team's answer -->
-    <div v-if="sent" class="mt-4 flex items-end gap-3" role="status">
-      <span class="size-11 shrink-0" aria-hidden="true" />
-      <div class="rounded-2xl rounded-bl-sm bg-butter-300 px-5 py-4">
+    <div v-if="sent" role="status">
+      <div class="rounded-2xl bg-butter-300 px-5 py-4">
         <p class="font-semibold">{{ t('inquiry.sentLead') }}</p>
         <p class="mt-1 leading-relaxed">{{ t('inquiry.sentText') }}</p>
         <button type="button" class="mt-3 text-sm font-medium underline underline-offset-2" @click="sent = false">{{ t('inquiry.sendAnother') }}</button>
@@ -73,7 +62,7 @@ async function send(event) {
       v-else
       :schema="schema"
       :state="form"
-      class="relative mt-4 overflow-hidden rounded-2xl rounded-br-sm border border-line bg-white shadow-sm sm:ml-14"
+      class="relative overflow-hidden rounded-2xl border border-line bg-white shadow-sm"
       @submit="send"
     >
       <div class="absolute left-0 top-0 size-0 overflow-hidden" aria-hidden="true">
@@ -90,8 +79,8 @@ async function send(event) {
         </p>
       </div>
 
-      <div class="p-5 sm:p-6">
-        <div class="grid gap-4 sm:grid-cols-3">
+      <div class="p-4 sm:p-5">
+        <div class="grid gap-3 sm:grid-cols-3">
           <UFormField name="email" :label="t('inquiry.email')" :hint="t('inquiry.emailHint')" required class="sm:col-span-3">
             <UInput v-model="form.email" type="email" class="w-full" autocomplete="email" maxlength="254" icon="i-lucide-at-sign" />
           </UFormField>
@@ -103,58 +92,61 @@ async function send(event) {
           </UFormField>
         </div>
 
-        <fieldset class="mt-6">
+        <fieldset class="mt-4">
           <legend class="text-sm font-medium text-ink">{{ t('inquiry.products') }} <span class="text-red-600" aria-hidden="true">*</span></legend>
           <p class="mt-1 text-sm text-muted">{{ t('inquiry.productsHint') }}</p>
           <ul v-if="rows.length" class="mt-3 divide-y divide-line border-y border-line">
-            <li v-for="(row, i) in rows" :key="row.id" class="flex flex-wrap items-start gap-3 py-3 sm:flex-nowrap">
-              <img :src="row.product?.image" alt="" class="size-16 shrink-0 rounded-md bg-subtle object-cover" loading="lazy">
+            <li v-for="(row, i) in rows" :key="row.id" class="flex flex-wrap items-start gap-3 py-2 sm:flex-nowrap">
+              <img :src="imageSrc(row.product?.image, 160)" alt="" class="size-16 shrink-0 rounded-md bg-subtle object-cover" loading="lazy">
               <div class="min-w-0 flex-1">
                 <p class="text-sm font-semibold leading-snug">{{ row.product?.name || row.sku }}</p>
-                <p class="truncate font-mono text-xs text-muted">{{ row.sku }}</p>
+                <!-- SKUs are long with no spaces: allow a break after each "_". -->
+                <p class="font-mono text-xs text-muted [overflow-wrap:anywhere]">
+                  <template v-for="(part, k) in row.sku.split('_')" :key="k">{{ k ? '_' : '' }}<wbr v-if="k">{{ part }}</template>
+                </p>
                 <PriceTag v-if="row.product" :item="row.product" class="mt-1" />
               </div>
-              <UFormField :name="`items.${i}.quantity`" class="w-full sm:w-40 sm:shrink-0">
-                <UInput
-                  v-model="row.quantity"
-                  class="w-full"
-                  :placeholder="t('inquiry.quantityPlaceholder')"
-                  :aria-label="t('inquiry.quantityLabel', { n: i + 1 })"
-                  :data-qty-row="row.id"
-                  autocomplete="off"
-                  maxlength="40"
+              <!-- Quantity and remove share a line, also on phones. -->
+              <div class="flex w-full items-start gap-2 sm:w-auto sm:shrink-0">
+                <UFormField :name="`items.${i}.quantity`" class="min-w-0 flex-1 sm:w-52 sm:flex-none">
+                  <UInput
+                    v-model="row.quantity"
+                    class="w-full"
+                    :placeholder="t('inquiry.quantityPlaceholder')"
+                    :aria-label="t('inquiry.quantityLabel', { n: i + 1 })"
+                    :data-qty-row="row.id"
+                    autocomplete="off"
+                    maxlength="40"
+                  />
+                </UFormField>
+                <UButton
+                  color="neutral"
+                  variant="ghost"
+                  icon="i-lucide-x"
+                  class="shrink-0"
+                  :aria-label="t('inquiry.removeRow', { n: i + 1 })"
+                  @click="removeRow(row.id)"
                 />
-              </UFormField>
-              <UButton
-                color="neutral"
-                variant="ghost"
-                icon="i-lucide-x"
-                class="shrink-0"
-                :aria-label="t('inquiry.removeRow', { n: i + 1 })"
-                @click="removeRow(row.id)"
-              />
+              </div>
             </li>
           </ul>
           <UFormField name="items" class="mt-1" />
           <InquiryPicker v-if="canAdd" class="mt-3" @added="onPicked" />
         </fieldset>
 
-        <UFormField name="message" :label="t('inquiry.message')" class="mt-6">
-          <UTextarea v-model="form.message" class="w-full" :rows="4" maxlength="4000" :placeholder="t('inquiry.messagePlaceholder')" />
+        <UFormField name="message" :label="t('inquiry.message')" class="mt-4">
+          <UTextarea v-model="form.message" class="w-full" :rows="7" maxlength="4000" :placeholder="t('inquiry.messagePlaceholder')" />
         </UFormField>
 
-        <p v-if="error" class="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">{{ error }}</p>
+        <p v-if="error" class="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">{{ error }}</p>
 
-        <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
-          <p class="text-sm text-muted">
-            {{ t('inquiry.orCall') }} <a :href="telHref" class="font-medium text-ink underline underline-offset-2">{{ contacts.phone }}</a>
-          </p>
-          <UButton type="submit" color="neutral" size="lg" :loading="sending" trailing-icon="i-lucide-send">{{ t('inquiry.send') }}</UButton>
-        </div>
         <p class="mt-3 text-xs text-muted">
           {{ t('inquiry.privacy') }}
           <NuxtLink to="/politika-privatnosti" class="underline underline-offset-2 hover:text-ink">{{ t('inquiry.privacyLink') }}</NuxtLink>
         </p>
+        <div class="mt-3 flex justify-end">
+          <UButton type="submit" color="neutral" size="lg" :loading="sending" trailing-icon="i-lucide-send">{{ t('inquiry.send') }}</UButton>
+        </div>
       </div>
     </UForm>
   </div>

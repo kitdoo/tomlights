@@ -1,7 +1,7 @@
 // Package auth provides the gRPC server interceptor that requires a valid
-// admin bearer token on every method except the public catalog, inquiries,
-// login, and
-// the health/reflection probes go-atlas exempts by default.
+// admin bearer token on every method except the public catalog,
+// inquiries, login, and the health/reflection probes go-atlas exempts by
+// default.
 //
 // Exempting methods is safe only because the gRPC port is reachable solely
 // from the Nuxt BFF, never from the public internet.

@@ -48,6 +48,11 @@ export default defineNuxtConfig({
 
   modules: ['@nuxt/ui', '@nuxt/image', '@nuxtjs/i18n'],
 
+  // The site and the admin are light only: without this, a visitor whose
+  // system is in dark mode got Nuxt UI's dark surfaces (e.g. a black select
+  // on hover) under the site's dark text.
+  ui: { colorMode: false },
+
   css: ['~/assets/css/main.css'],
 
   components: [{ path: '~/components', pathPrefix: false }],

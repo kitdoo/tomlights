@@ -12,7 +12,7 @@ export const contacts = {
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Veselina+Masle%C5%A1e+56%2C+Novi+Sad%2C+Srbija',
   email: 'info@tom.archi',
   website: 'lights.tom.archi',
-  phone: '+381 65 563 2551',
+  phone: '+381 61 637 9019',
   instagramHandle: 'tomlights_rs',
   instagramUrl: 'https://www.instagram.com/tomlights_rs/',
 }
@@ -22,7 +22,8 @@ export const telHref = `tel:${contacts.phone.replace(/\s+/g, '')}`
 export const assets = {
   hero: '/images/hero.jpg',
   productPlaceholder: '/images/product-placeholder.jpg',
-  systemImages: [1, 2, 3, 4].map((n) => ({ n, src: `/images/system/${n}.jpg` })),
+  // Landing grid order; pages that show one image pick it by n.
+  systemImages: [1, 2, 4, 3].map((n) => ({ n, src: `/images/system/${n}.jpg` })),
   // Catalog of the current month with the price list as a PDF
   // (made by the backend in Go: internal/pkg/catalogpdf).
   catalogPdf: '/katalog.pdf',

@@ -5,13 +5,14 @@ definePageMeta({ layout: 'admin' })
 
 const { t } = useI18n()
 const toast = useToast()
-const { api } = useAdminApi()
+const { api, download } = useAdminApi()
 const errorMessage = useErrorMessage()
 useHead({ title: () => `${t('admin.orders.title')} | ${t('admin.title')}` })
 
 // Select items cannot use '' as a value, hence the 'all' sentinel.
 const ALL = 'all'
-const filters = reactive({ from: '', to: '', status: ALL, q: '' })
+// The period defaults to the current month (usePeriod.js).
+const filters = reactive({ period: defaultPeriod(), status: ALL, q: '' })
 const items = ref([])
 const total = ref(0)
 const sum = ref('0')
@@ -22,16 +23,35 @@ const statusOptions = computed(() => [
   { value: ALL, label: t('admin.common.all') },
   ...ORDER_STATUSES.map((s) => ({ value: s, label: t(`admin.orders.statuses.${s}`) })),
 ])
-const query = computed(() => ({
-  from: dayRangeFrom(filters.from),
-  to: dayRangeTo(filters.to),
+const otherFilters = computed(() => ({
   status: filters.status === ALL ? undefined : filters.status,
   q: filters.q.trim() || undefined,
 }))
-const csvHref = computed(() => {
-  const params = new URLSearchParams(Object.entries(query.value).filter(([, v]) => v !== undefined))
-  return `/api/admin/orders.csv?${params}`
+const query = computed(() => ({ ...periodQuery(filters.period), ...otherFilters.value }))
+
+// Excel export: its own period, starting from the list's when opened; the
+// status and search filters of the list apply too.
+const exportOpen = ref(false)
+const exportPeriod = ref(defaultPeriod())
+watch(exportOpen, (open) => {
+  if (open) exportPeriod.value = { ...filters.period }
 })
+const exporting = ref(false)
+async function exportXlsx() {
+  exporting.value = true
+  try {
+    await download('/api/admin/orders.xlsx', {
+      ...periodQuery(exportPeriod.value),
+      ...otherFilters.value,
+      name: periodDays(exportPeriod.value).label,
+    })
+    exportOpen.value = false
+  } catch (err) {
+    toast.add({ title: errorMessage(err), color: 'error' })
+  } finally {
+    exporting.value = false
+  }
+}
 
 async function load({ reset = true } = {}) {
   loading.value = true
@@ -53,13 +73,22 @@ watch(() => filters.q, () => {
   clearTimeout(timer)
   timer = setTimeout(() => load(), 300)
 })
-watch(() => [filters.from, filters.to, filters.status], () => load())
+watch(() => [filters.period, filters.status], () => load(), { deep: true })
 onMounted(() => load())
 
 function reset() {
-  Object.assign(filters, { from: '', to: '', status: ALL, q: '' })
+  Object.assign(filters, { period: defaultPeriod(), status: ALL, q: '' })
 }
 const itemCount = (o) => (o.items || []).reduce((n, it) => n + Number(it.quantity || 0), 0)
+
+// The whole row opens the order (the number stays a real link for the
+// keyboard). Ctrl/Cmd-click opens a new tab; selecting text does not open.
+function openOrder(o, event) {
+  if (window.getSelection()?.toString()) return
+  const path = `/admin/orders/${o.id}`
+  if (event.metaKey || event.ctrlKey) window.open(path, '_blank')
+  else navigateTo(path)
+}
 </script>
 
 <template>
@@ -67,16 +96,27 @@ const itemCount = (o) => (o.items || []).reduce((n, it) => n + Number(it.quantit
     <div class="flex flex-wrap items-center justify-between gap-4">
       <h1 class="text-2xl font-semibold">{{ t('admin.orders.title') }} <span class="text-base font-normal text-muted">({{ total }})</span></h1>
       <div class="flex gap-2">
-        <UButton :to="csvHref" external color="neutral" variant="outline" icon="i-lucide-download">{{ t('admin.orders.export') }}</UButton>
+        <UPopover v-model:open="exportOpen">
+          <UButton color="neutral" variant="outline" icon="i-lucide-download" :loading="exporting">{{ t('admin.orders.export') }}</UButton>
+          <template #content>
+            <div class="w-[22rem] max-w-[90vw] space-y-4 p-4">
+              <p class="font-semibold">{{ t('admin.orders.exportTitle') }}</p>
+              <PeriodPicker v-model="exportPeriod" />
+              <p class="text-xs text-muted">{{ t('admin.orders.exportHint') }}</p>
+              <div class="flex justify-end">
+                <UButton color="primary" icon="i-lucide-download" :loading="exporting" @click="exportXlsx">{{ t('admin.orders.download') }}</UButton>
+              </div>
+            </div>
+          </template>
+        </UPopover>
         <UButton to="/admin/orders/new" color="primary" icon="i-lucide-plus">{{ t('admin.orders.new') }}</UButton>
       </div>
     </div>
 
-    <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-      <UFormField :label="t('admin.common.from')"><UInput v-model="filters.from" type="date" class="w-full" /></UFormField>
-      <UFormField :label="t('admin.common.to')"><UInput v-model="filters.to" type="date" class="w-full" /></UFormField>
-      <UFormField :label="t('admin.orders.status')"><USelect v-model="filters.status" :items="statusOptions" class="w-full" /></UFormField>
-      <UFormField :label="t('admin.common.search')" class="lg:col-span-2">
+    <div class="mt-4 flex flex-wrap items-end gap-3">
+      <PeriodPicker v-model="filters.period" />
+      <UFormField :label="t('admin.orders.status')"><USelect v-model="filters.status" :items="statusOptions" class="w-40" /></UFormField>
+      <UFormField :label="t('admin.common.search')" class="min-w-64 flex-1">
         <div class="flex gap-2">
           <UInput v-model="filters.q" icon="i-lucide-search" :placeholder="t('admin.orders.searchPlaceholder')" class="w-full" />
           <UButton color="neutral" variant="ghost" icon="i-lucide-rotate-ccw" :aria-label="t('admin.common.reset')" @click="reset" />
@@ -98,9 +138,9 @@ const itemCount = (o) => (o.items || []).reduce((n, it) => n + Number(it.quantit
           </tr>
         </thead>
         <tbody>
-          <tr v-for="o in items" :key="o.id" class="border-b border-line last:border-0 hover:bg-subtle">
+          <tr v-for="o in items" :key="o.id" class="cursor-pointer border-b border-line last:border-0 hover:bg-subtle" @click="openOrder(o, $event)">
             <td class="px-4 py-3 whitespace-nowrap">{{ formatDate(o.orderedAt) }}</td>
-            <td class="px-4 py-3"><NuxtLink :to="`/admin/orders/${o.id}`" class="font-medium hover:underline">{{ o.number }}</NuxtLink></td>
+            <td class="px-4 py-3"><NuxtLink :to="`/admin/orders/${o.id}`" class="font-medium hover:underline" @click.stop>{{ o.number }}</NuxtLink></td>
             <td class="px-4 py-3">
               <UBadge :color="o.status === 'ORDER_STATUS_FINISHED' ? 'success' : 'neutral'" variant="subtle">{{ t(`admin.orders.statuses.${o.status}`) }}</UBadge>
             </td>

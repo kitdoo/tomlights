@@ -1,7 +1,7 @@
 <script setup>
 definePageMeta({ layout: 'admin' })
 
-const UPDATE_MASK = ['name', 'slug', 'category', 'shortDescription', 'images', 'details', 'priceOnRequest', 'published', 'sortPosition']
+const UPDATE_MASK = ['name', 'slug', 'category', 'shortDescription', 'images', 'details', 'priceOnRequest', 'published', 'featured', 'sortPosition']
 
 const { t } = useI18n()
 const route = useRoute()
@@ -11,6 +11,8 @@ const errorMessage = useErrorMessage()
 
 const product = ref(null)
 const saving = ref(false)
+// The saved product opens read-only; "Izmeni" unlocks it until saved or cancelled.
+const editing = ref(false)
 const tab = ref('general')
 const tabs = computed(() => [
   { value: 'general', label: t('admin.products.tabs.general'), icon: 'i-lucide-pencil' },
@@ -38,6 +40,7 @@ async function save(fields, applyFields = []) {
       method: 'PATCH',
       body: { fields, mask, etag: product.value.etag },
     })
+    editing.value = false
     toast.add({ title: t('admin.common.saved'), color: 'success' })
     if (product.value.familyId && applyFields.length) {
       const res = await api(`/api/admin/products/${route.params.id}/family`, {
@@ -72,7 +75,7 @@ async function remove() {
     <div v-if="product">
       <h1 class="mb-4 mt-2 text-2xl font-semibold">{{ productDisplayName(product) }}</h1>
       <UTabs v-model="tab" :items="tabs" :content="false" class="mb-4 w-full max-w-xl" />
-      <ProductForm v-show="tab === 'general'" :product="product" :saving="saving" @submit="save">
+      <ProductForm v-show="tab === 'general'" :product="product" :saving="saving" :readonly="!editing" @submit="save" @edit="editing = true" @cancel="editing = false">
         <template #actions>
           <UButton color="error" variant="outline" icon="i-lucide-trash-2" @click="remove">{{ t('admin.common.delete') }}</UButton>
         </template>

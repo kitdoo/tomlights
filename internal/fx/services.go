@@ -12,11 +12,14 @@ import (
 	"github.com/kitdoo/tomlights/internal/services/auth"
 	"github.com/kitdoo/tomlights/internal/services/catalog"
 	"github.com/kitdoo/tomlights/internal/services/catalogpdf"
+	"github.com/kitdoo/tomlights/internal/services/faq"
 	"github.com/kitdoo/tomlights/internal/services/inquiry"
 	"github.com/kitdoo/tomlights/internal/services/order"
 	"github.com/kitdoo/tomlights/internal/services/price"
 	"github.com/kitdoo/tomlights/internal/services/product"
+	"github.com/kitdoo/tomlights/internal/services/reports"
 	"github.com/kitdoo/tomlights/internal/storages/admins"
+	"github.com/kitdoo/tomlights/internal/storages/faqs"
 	"github.com/kitdoo/tomlights/internal/storages/orders"
 	"github.com/kitdoo/tomlights/internal/storages/pricerecords"
 	"github.com/kitdoo/tomlights/internal/storages/products"
@@ -28,25 +31,30 @@ import (
 	authservice "github.com/kitdoo/tomlights/internal/services/auth/auth"
 	catalogservice "github.com/kitdoo/tomlights/internal/services/catalog/catalog"
 	catalogpdfservice "github.com/kitdoo/tomlights/internal/services/catalogpdf/catalogpdf"
+	faqservice "github.com/kitdoo/tomlights/internal/services/faq/faq"
 	inquiryservice "github.com/kitdoo/tomlights/internal/services/inquiry/inquiry"
 	orderservice "github.com/kitdoo/tomlights/internal/services/order/order"
 	priceservice "github.com/kitdoo/tomlights/internal/services/price/price"
 	productservice "github.com/kitdoo/tomlights/internal/services/product/product"
+	reportsservice "github.com/kitdoo/tomlights/internal/services/reports/reports"
 	adminsmongo "github.com/kitdoo/tomlights/internal/storages/admins/mongo"
+	faqsmongo "github.com/kitdoo/tomlights/internal/storages/faqs/mongo"
 	ordersmongo "github.com/kitdoo/tomlights/internal/storages/orders/mongo"
 	pricerecordsmongo "github.com/kitdoo/tomlights/internal/storages/pricerecords/mongo"
 	productsmongo "github.com/kitdoo/tomlights/internal/storages/products/mongo"
 	authhandler "github.com/kitdoo/tomlights/internal/transports/grpc/handlers/auth"
 	cataloghandler "github.com/kitdoo/tomlights/internal/transports/grpc/handlers/catalog"
+	faqhandler "github.com/kitdoo/tomlights/internal/transports/grpc/handlers/faq"
 	inquiryhandler "github.com/kitdoo/tomlights/internal/transports/grpc/handlers/inquiry"
 	orderhandler "github.com/kitdoo/tomlights/internal/transports/grpc/handlers/order"
 	pricehandler "github.com/kitdoo/tomlights/internal/transports/grpc/handlers/price"
 	producthandler "github.com/kitdoo/tomlights/internal/transports/grpc/handlers/product"
 	catalogpdfhandler "github.com/kitdoo/tomlights/internal/transports/http/catalogpdf"
+	reportshandler "github.com/kitdoo/tomlights/internal/transports/http/reports"
 )
 
 // ServicesModule wires the domain layer: storage, service, and gRPC handler
-// per aggregate, plus the uploads and catalog-PDF HTTP handlers and the
+// per aggregate, plus the uploads, catalog-PDF and reports HTTP handlers and the
 // email sender.
 func ServicesModule() fx.Option {
 	return fx.Module("services",
@@ -62,6 +70,10 @@ func ServicesModule() fx.Option {
 		fx.Provide(fx.Annotate(newOrderService, fx.As(new(order.Service)))),
 		fx.Provide(AsGRPCHandler(orderhandler.New)),
 
+		fx.Provide(fx.Annotate(faqsmongo.New, fx.As(new(faqs.Storage)))),
+		fx.Provide(fx.Annotate(faqservice.New, fx.As(new(faq.Service)))),
+		fx.Provide(AsGRPCHandler(faqhandler.New)),
+
 		fx.Provide(fx.Annotate(newCatalogService, fx.As(new(catalog.Service)))),
 		fx.Provide(AsGRPCHandler(cataloghandler.New)),
 
@@ -75,6 +87,10 @@ func ServicesModule() fx.Option {
 		fx.Provide(fx.Annotate(newCatalogPDFService, fx.As(new(catalogpdf.Service)))),
 		fx.Provide(newCatalogPDFHandler),
 		fx.Invoke(registerCatalogPDFHandler),
+
+		fx.Provide(fx.Annotate(newReportsService, fx.As(new(reports.Service)))),
+		fx.Provide(newReportsHandler),
+		fx.Invoke(registerReportsHandler),
 
 		fx.Provide(fx.Annotate(newMailerService, fx.As(new(mailer.Service)))),
 
@@ -149,6 +165,21 @@ func newCatalogPDFHandler(svc catalogpdf.Service, verifier auth.Service) *catalo
 }
 
 func registerCatalogPDFHandler(srv *httpserver.Server, h *catalogpdfhandler.Handler) {
+	if srv == nil {
+		return
+	}
+	srv.RegisterHandlers(h)
+}
+
+func newReportsService(cfg *appconfig.Config, orders order.Service, catalogSvc catalog.Service, products product.Service) *reportsservice.Service {
+	return reportsservice.New(orders, catalogSvc, products, uploadsDir(cfg))
+}
+
+func newReportsHandler(svc reports.Service, verifier auth.Service) *reportshandler.Handler {
+	return reportshandler.New(svc, verifier)
+}
+
+func registerReportsHandler(srv *httpserver.Server, h *reportshandler.Handler) {
 	if srv == nil {
 		return
 	}

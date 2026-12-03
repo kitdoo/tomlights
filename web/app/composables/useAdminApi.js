@@ -16,7 +16,32 @@ export function useAdminApi() {
     }
   }
 
-  return { api }
+  /**
+   * Downloads a file the backend generates (it can take seconds), so the
+   * caller can show a spinner until it arrives; the browser then saves it
+   * under the server's filename.
+   */
+  async function download(url, query) {
+    let res
+    try {
+      res = await $fetch.raw(url, { query, responseType: 'blob' })
+    } catch (err) {
+      if (err?.response?.status === 401) {
+        await navigateTo({ path: '/admin/login', query: { redirect: route.fullPath } })
+      }
+      throw err
+    }
+    const disposition = res.headers.get('content-disposition') || ''
+    const name = /filename="?([^";]+)"?/.exec(disposition)?.[1] || url.split('/').pop()
+    const href = URL.createObjectURL(res._data)
+    const a = Object.assign(document.createElement('a'), { href, download: name })
+    document.body.append(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(href), 1000)
+  }
+
+  return { api, download }
 }
 
 /** { code, message, field } from a BFF error response. */

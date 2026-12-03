@@ -18,6 +18,14 @@ export function useVariantPicker(item, initialId) {
     .map((axis) => ({ axis, values: [...new Set(variants.value.map((v) => valueOf(v, axis)).filter(Boolean))] }))
     .filter((row) => row.values.length > 1))
 
+  // Characteristics whose value differs between the members (Dimenzije when
+  // Snaga changes): shown outlined, as values that follow the pick.
+  const varying = computed(() => {
+    const labels = new Set(variants.value.flatMap((v) => (v.details || []).map((d) => d.label)))
+    return new Set([...labels].filter((label) => new Set(variants.value.map((v) => valueOf(v, label))).size > 1))
+  })
+  const varies = (label) => varying.value.has(label)
+
   const othersMatch = (v, axis) => axes.value.every((a) => a === axis || valueOf(v, a) === valueOf(current.value, a))
   // A value combines with the current picks on the other axes.
   const available = (axis, value) => variants.value.some((v) => valueOf(v, axis) === value && othersMatch(v, axis))
@@ -33,7 +41,7 @@ export function useVariantPicker(item, initialId) {
     return true
   }
 
-  return { variants, axes, current, currentId, axisRows, available, selected, pick }
+  return { variants, axes, current, currentId, axisRows, available, selected, pick, varies }
 }
 
 /** "20 W, crna" — a member's values for the family's axes. */

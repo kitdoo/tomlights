@@ -12,9 +12,13 @@ export function toPublicCatalogItem(item) {
     name: p.name,
     shortDescription: p.shortDescription,
     category: p.category,
+    system: p.system,
+    type: p.type,
     images: (p.images || []).map((img) => ({ path: img.path, alt: img.alt })),
     details: (p.details || []).map((d) => ({ label: d.label, value: d.value })),
     priceOnRequest: p.priceOnRequest,
+    // Already ordered for realized projects: the card shows "Popularno".
+    featured: p.featured || undefined,
     priceAmount: item.priceAmount ?? undefined,
     oldPriceAmount: item.oldPriceAmount ?? undefined,
     discountPercentage: item.discountPercentage ?? undefined,

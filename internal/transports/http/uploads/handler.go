@@ -1,7 +1,6 @@
 package uploads
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -10,7 +9,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"strings"
 
 	"github.com/google/uuid"
 	"github.com/gorilla/mux"
@@ -20,6 +18,7 @@ import (
 	"github.com/kitdoo/tomlights/internal/errs"
 	"github.com/kitdoo/tomlights/internal/pkg/imgmeta"
 	"github.com/kitdoo/tomlights/internal/services/svclog"
+	"github.com/kitdoo/tomlights/internal/transports/http/httpauth"
 
 	slogx "github.com/altessa-s/go-atlas/observability/slog"
 	httpserver "github.com/altessa-s/go-atlas/transport/http/server"
@@ -57,16 +56,11 @@ var (
 	errUnsupportedType = errors.New("unsupported image type")
 )
 
-// TokenVerifier is the slice of auth.Service this handler needs.
-type TokenVerifier interface {
-	Authenticate(ctx context.Context, token string) error
-}
-
 // Handler implements httpserver.Handler.
 type Handler struct {
 	dir      string
 	maxSize  int64
-	verifier TokenVerifier
+	verifier httpauth.TokenVerifier
 	logger   *slog.Logger
 }
 
@@ -74,7 +68,7 @@ var _ httpserver.Handler = (*Handler)(nil)
 
 // New builds a Handler, creating dir when missing. maxSize <= 0 falls back
 // to DefaultMaxSizeBytes.
-func New(dir string, maxSize int64, verifier TokenVerifier) (*Handler, error) {
+func New(dir string, maxSize int64, verifier httpauth.TokenVerifier) (*Handler, error) {
 	if maxSize <= 0 {
 		maxSize = DefaultMaxSizeBytes
 	}
@@ -99,7 +93,7 @@ func (h *Handler) upload(rw writer.ReadWriter) {
 	r := rw.Request()
 	ctx := r.Context()
 
-	if err := h.verifier.Authenticate(ctx, bearerToken(r)); err != nil {
+	if err := h.verifier.Authenticate(ctx, httpauth.BearerToken(r)); err != nil {
 		writeError(rw, err)
 		return
 	}
@@ -160,15 +154,6 @@ func (h *Handler) serve(rw writer.ReadWriter) {
 	w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	http.ServeFile(w, rw.Request(), filepath.Join(h.dir, name))
-}
-
-func bearerToken(r *http.Request) string {
-	const prefix = "bearer "
-	v := r.Header.Get("Authorization")
-	if len(v) < len(prefix) || !strings.EqualFold(v[:len(prefix)], prefix) {
-		return ""
-	}
-	return strings.TrimSpace(v[len(prefix):])
 }
 
 // writeError is this transport's single error mapping.

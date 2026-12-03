@@ -121,7 +121,7 @@ function confirm() {
               :aria-pressed="selected.has(p.sku)"
               @click="toggle(p)"
             >
-              <img :src="p.image" :alt="p.name" class="aspect-square w-full bg-subtle object-cover" loading="lazy" decoding="async">
+              <img :src="imageSrc(p.image, 400)" :alt="p.name" class="aspect-square w-full bg-subtle object-cover" loading="lazy" decoding="async">
               <span
                 class="absolute right-2 top-2 flex size-6 items-center justify-center rounded-full border"
                 :class="selected.has(p.sku) ? 'border-ink bg-ink text-white' : 'border-line bg-white/90'"

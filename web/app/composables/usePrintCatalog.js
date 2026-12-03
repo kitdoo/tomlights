@@ -1,5 +1,5 @@
 import { CATEGORIES, sortDetails } from '~/config/catalog.js'
-import { PARTNER_PERCENT, VAT_PERCENT } from '~/config/print.js'
+import { VAT_PERCENT } from '~/config/print.js'
 
 const valueOf = (product, label) => product.details?.find((d) => d.label === label)?.value
 
@@ -63,13 +63,12 @@ export async function usePrintCatalog() {
 /**
  * Printed prices of one member: regular retail price (VAT included, as
  * entered in the admin; while a discount runs, the catalog price is the
- * discounted one), net and partner price. Null when the price is on request.
+ * discounted one) and net price. Null when the price is on request.
  */
 export function printPrices(m) {
   const gross = m.priceOnRequest ? null : Number(m.oldPriceAmount ?? m.priceAmount ?? 0) || null
   if (!gross) return null
-  const net = Math.round(gross / (1 + VAT_PERCENT / 100))
-  return { gross, net, partner: Math.round(net * (1 - PARTNER_PERCENT / 100)) }
+  return { gross, net: Math.round(gross / (1 + VAT_PERCENT / 100)) }
 }
 
 /** "novembar 2026" / "16.11.2026." in Belgrade time. */

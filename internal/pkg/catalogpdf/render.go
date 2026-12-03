@@ -10,7 +10,9 @@ import (
 	"fmt"
 	"image"
 	"io"
+	"net/url"
 	"strconv"
+	"strings"
 
 	"github.com/signintech/gopdf"
 )
@@ -151,13 +153,31 @@ func (r *renderer) cover() {
 	d.hline(16, y, pageW-32, 0.25, colLine)
 	for i, f := range k.Facts {
 		x := 16 + float64(i)*(colW+4)
-		d.text(x, y+5, f.Value, factV)
+		// A long value ("3000 / 4000 / 6000 K") gets smaller to stay in its
+		// column instead of running into the next one.
+		v := factV
+		if w := d.width(f.Value, v); w > colW {
+			v.size *= colW / w
+		}
+		d.text(x, y+5+(factV.lineH()-v.lineH())/2, f.Value, v)
 		d.para(x, y+5+factV.lineH()+0.5, colW, f.Label, factL, true)
 	}
 	d.hline(16, y+10+factsH, pageW-32, 0.25, colLine)
 }
 
 // --- intro: contents and price terms ----------------------------------------
+
+// Anchors of the sections' first pages, the contents' link targets.
+const (
+	anchorSystem       = "system"
+	anchorControl      = "control"
+	anchorOnRequest    = "on-request"
+	anchorCases        = "cases"
+	anchorExampleOrder = "example-order"
+	anchorContact      = "contact"
+)
+
+func categoryAnchor(key string) string { return "category-" + key }
 
 func (r *renderer) intro() {
 	d, t, k := r.d, r.t, r.t.Print.Katalog
@@ -170,14 +190,15 @@ func (r *renderer) intro() {
 	d.text(marginX, d.y, k.TocTitle, eyebrow)
 	d.y += eyebrow.lineH() + 3
 	row := style{w: medium, size: 10.5, lh: 1.45, col: colInk}
-	entries := make([][2]string, 0, len(r.groups)+6)
-	entries = append(entries, [2]string{k.Toc.System, ""}, [2]string{k.Toc.Control, ""})
+	// title, product count, anchor of the section's first page
+	entries := make([][3]string, 0, len(r.groups)+6)
+	entries = append(entries, [3]string{k.Toc.System, "", anchorSystem}, [3]string{k.Toc.Control, "", anchorControl})
 	for _, g := range r.groups {
-		entries = append(entries, [2]string{t.Katalog.Categories[g.key], strconv.Itoa(len(g.families))})
+		entries = append(entries, [3]string{t.Katalog.Categories[g.key], strconv.Itoa(len(g.families)), categoryAnchor(g.key)})
 	}
-	for _, title := range []string{k.OnRequest.Title, k.Toc.Cases, k.ExampleOrder.Title, k.Toc.Contact} {
-		entries = append(entries, [2]string{title, ""})
-	}
+	entries = append(entries,
+		[3]string{k.OnRequest.Title, "", anchorOnRequest}, [3]string{k.Toc.Cases, "", anchorCases},
+		[3]string{k.ExampleOrder.Title, "", anchorExampleOrder}, [3]string{k.Toc.Contact, "", anchorContact})
 	d.hline(marginX, d.y, contentW, 0.25, colLine)
 	for _, e := range entries {
 		d.text(marginX, d.y+2.2, e[0], row)
@@ -186,7 +207,9 @@ func (r *renderer) intro() {
 			mut.col = colMuted
 			d.text(pageW-marginX-d.width(e[1], mut), d.y+2.2, e[1], mut)
 		}
-		d.y += row.lineH() + 4.4
+		rowH := row.lineH() + 4.4
+		d.goTo(e[2], marginX, d.y, contentW, rowH)
+		d.y += rowH
 		d.hline(marginX, d.y, contentW, 0.25, colLine)
 	}
 
@@ -247,6 +270,7 @@ func (r *renderer) titled(x, y, w float64, s aboutSection, draw bool) float64 {
 func (r *renderer) system() {
 	d, t := r.d, r.t
 	d.newPage(false)
+	d.anchor(anchorSystem)
 	d.text(marginX, d.y, t.Print.Katalog.SystemTitle, eyebrow)
 	d.y += eyebrow.lineH() + 2
 	d.y += d.para(marginX, d.y, contentW, t.About.Title, h2, true) + 4
@@ -313,6 +337,7 @@ func (r *renderer) system() {
 func (r *renderer) control() {
 	d, t, k := r.d, r.t, r.t.Print.Katalog
 	d.newPage(false)
+	d.anchor(anchorControl)
 	d.text(marginX, d.y, k.Toc.Control, eyebrow)
 	d.y += eyebrow.lineH() + 2
 	d.y += d.para(marginX, d.y, contentW, k.ControlTitle, h2, true) + 5
@@ -362,6 +387,7 @@ func (r *renderer) sectionHeader(eyebrowText, title, lead string, leadW float64)
 func (r *renderer) category(g group) {
 	d, t := r.d, r.t
 	d.newPage(false)
+	d.anchor(categoryAnchor(g.key))
 	r.sectionHeader(t.Nav.Katalog, t.Katalog.Categories[g.key], t.Print.Katalog.CategoryIntro[g.key], 150)
 	for _, f := range g.families {
 		h := r.product(f, d.y, false)
@@ -542,6 +568,7 @@ func (r *renderer) bullets(items []string, x, y, w float64, s style, dotR, dotTo
 func (r *renderer) onRequest() {
 	d, k := r.d, r.t.Print.Katalog.OnRequest
 	d.newPage(false)
+	d.anchor(anchorOnRequest)
 	r.sectionHeader(k.Eyebrow, k.Title, k.Lead, 160)
 	d.y += 6
 	cardW := (contentW - 4) / 2
@@ -577,6 +604,7 @@ func (r *renderer) onRequest() {
 func (r *renderer) cases() {
 	d, k := r.d, r.t.Print.Katalog
 	d.newPage(false)
+	d.anchor(anchorCases)
 	d.text(marginX, d.y, k.CasesTitle, eyebrow)
 	d.y += eyebrow.lineH() + 2
 	d.y += d.para(marginX, d.y, contentW, k.CasesLead, h2, true)
@@ -631,6 +659,7 @@ func caseImage(id string) image.Image {
 func (r *renderer) exampleOrder() {
 	d, e := r.d, r.t.Print.Katalog.ExampleOrder
 	d.newPage(false)
+	d.anchor(anchorExampleOrder)
 	r.sectionHeader("", e.Title, e.Lead, 160)
 	d.y += 5
 	const qtyW, skuW = 22.0, 60.0
@@ -672,6 +701,7 @@ func (r *renderer) exampleOrder() {
 func (r *renderer) backCover() {
 	d, k, cm := r.d, r.t.Print.Katalog, r.t.Print.Common
 	d.newPage(true)
+	d.anchor(anchorContact)
 	d.rect(0, 0, pageW, pageH, &colInk, nil, 0)
 	const x, w = 16.0, pageW - 32
 	y := 18.0
@@ -685,9 +715,12 @@ func (r *renderer) backCover() {
 	value := style{w: semibold, size: 10.5, lh: 1.45, col: colWhite}
 	note := style{w: regular, size: 8.5, lh: 1.45, col: colWhite60}
 	ct := SiteContacts
-	rows := [][2]string{
-		{cm.Phone, ct.Phone}, {cm.Email, ct.Email}, {cm.Website, ct.Website},
-		{cm.Instagram, "@" + ct.Instagram}, {cm.Address, ct.Address},
+	rows := [][3]string{
+		{cm.Phone, ct.Phone, "tel:" + strings.ReplaceAll(ct.Phone, " ", "")},
+		{cm.Email, ct.Email, "mailto:" + ct.Email},
+		{cm.Website, ct.Website, "https://" + ct.Website},
+		{cm.Instagram, "@" + ct.Instagram, "https://www.instagram.com/" + ct.Instagram + "/"},
+		{cm.Address, ct.Address, "https://www.google.com/maps/search/?api=1&query=" + url.QueryEscape(ct.Address+", Srbija")},
 	}
 	noteH := d.para(0, 0, w, k.ContactNote, note, false)
 	blockH := float64(len(rows))*value.lineH() + float64(len(rows)-1)*2 + 8 + noteH + 2 + note.lineH()
@@ -695,6 +728,8 @@ func (r *renderer) backCover() {
 	for _, row := range rows {
 		d.text(x, y, row[0], label)
 		d.text(x+28, y, row[1], value)
+		// Clickable in a PDF viewer: call, write, open the site, the profile, the map.
+		d.link(row[2], x+28, y, d.width(row[1], value), value.lineH())
 		y += value.lineH() + 2
 	}
 	y += 6

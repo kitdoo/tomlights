@@ -1,14 +1,13 @@
 #!/usr/bin/env node
-// Saves the partner documents (/print/cenovnik, /print/partneri) as A4 PDFs
+// Saves the price list (/print/cenovnik) as an A4 PDF
 // with the local headless Chrome — to send by hand; the site's catalog PDF
 // is made by the backend in Go (internal/pkg/catalogpdf).
 //
 //   npm run pdf                  # all documents from http://localhost:3000
-//   npm run pdf -- partneri      # only some of them
 //   PRINT_BASE_URL=http://localhost:3200 npm run pdf
 //
 // The dev server must be running (npm run dev): the production build answers
-// 404 for these pages (server/middleware/privatePrint.js). Copies go to
+// 404 for this page (server/middleware/privatePrint.js). Copies go to
 // ../var/print/ (git-ignored).
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -77,7 +76,6 @@ async function renderPdf(url, { chrome = findChrome() } = {}) {
 
 const DOCUMENTS = {
   cenovnik: { path: '/print/cenovnik', out: join(WEB_DIR, '../var/print/cenovnik.pdf') },
-  partneri: { path: '/print/partneri', out: join(WEB_DIR, '../var/print/partnerski-program.pdf') },
 }
 
 async function print(chrome, name, doc) {

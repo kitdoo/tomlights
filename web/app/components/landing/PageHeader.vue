@@ -11,6 +11,7 @@ const menuOpen = ref(false)
       <NuxtLink to="/" class="text-xl font-bold tracking-tight text-ink" :aria-label="t('nav.home')">TOM <span class="font-light">lights</span></NuxtLink>
       <div class="flex items-center gap-4 md:gap-6">
         <SiteNav class="hidden md:block" />
+        <InquiryButton class="md:-mr-2" />
         <button type="button" class="-mr-2 p-2 md:hidden" :aria-label="t('nav.menu')" @click="menuOpen = true">
           <UIcon name="i-lucide-menu" class="size-6" />
         </button>

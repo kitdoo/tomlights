@@ -8,9 +8,12 @@ const props = defineProps({
 
 // Kept across navigation: back from a product page shows the same tab and
 // everything "Učitaj još" had loaded.
-const category = useState('katalog-category', () => '')
-const items = useState('katalog-items', () => props.initial.items || [])
-const nextCursor = useState('katalog-cursor', () => props.initial.nextCursor || '')
+const { category, items, nextCursor } = useKatalogCategory()
+// First visit: the page's server-rendered first page of all products.
+if (items.value === null) {
+  items.value = props.initial.items || []
+  nextCursor.value = props.initial.nextCursor || ''
+}
 const loading = ref(false)
 const failed = ref(false)
 
@@ -34,6 +37,11 @@ async function load({ reset }) {
     loading.value = false
   }
 }
+
+// Opened on a tab from a product page ("Za kompletan sistem"): load it.
+onMounted(() => {
+  if (!items.value.length) load({ reset: true })
+})
 
 function selectCategory(value) {
   if (value === category.value) return
@@ -67,7 +75,7 @@ function selectCategory(value) {
       </div>
 
       <div v-if="nextCursor" class="mt-6 flex justify-center">
-        <UButton color="neutral" variant="outline" :loading="loading" @click="load({ reset: false })">
+        <UButton color="neutral" size="lg" :loading="loading" @click="load({ reset: false })">
           {{ t('katalog.loadMore') }}
         </UButton>
       </div>

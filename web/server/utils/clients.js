@@ -5,6 +5,7 @@ export const productsClient = () => getServiceClient('product.proto', 'tomlights
 export const pricesClient = () => getServiceClient('price.proto', 'tomlights.grpc.price.v1.PricesService')
 export const ordersClient = () => getServiceClient('order.proto', 'tomlights.grpc.order.v1.OrdersService')
 export const inquiryClient = () => getServiceClient('inquiry.proto', 'tomlights.grpc.inquiry.v1.InquiryService')
+export const faqClient = () => getServiceClient('faq.proto', 'tomlights.grpc.faq.v1.FaqService')
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 

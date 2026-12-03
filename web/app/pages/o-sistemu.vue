@@ -26,8 +26,8 @@ const sections = computed(() => tm('about.sections').map((s) => ({
   note: s.note ? rt(s.note) : '',
 })))
 // A photo after these sections (system/1-4.jpg, same as the Sistem block).
-const figures = { princip: 0, komponente: 1, montaza: 2, upravljanje: 3 }
-const image = (i) => ({ src: assets.systemImages[i].src, alt: t(`sistem.images.${assets.systemImages[i].n}`) })
+const figures = { princip: 1, komponente: 2, montaza: 3, upravljanje: 4 }
+const image = (n) => ({ src: assets.systemImages.find((img) => img.n === n).src, alt: t(`sistem.images.${n}`) })
 </script>
 
 <template>

@@ -127,6 +127,22 @@ func (d *doc) width(text string, s style) float64 {
 }
 
 // text draws one line with its line box's top at y.
+// anchor names the top of the current page, for goTo links (the contents).
+func (d *doc) anchor(name string) {
+	d.g.SetXY(0, 0)
+	d.g.SetAnchor(name)
+}
+
+// goTo makes the box at x, y (w by h) jump to the anchor when clicked.
+func (d *doc) goTo(anchor string, x, y, w, h float64) {
+	d.g.AddInternalLink(anchor, x, y, w, h)
+}
+
+// link makes the box at x, y (w by h) open url when clicked.
+func (d *doc) link(url string, x, y, w, h float64) {
+	d.g.AddExternalLink(url, x, y, w, h)
+}
+
 func (d *doc) text(x, y float64, text string, s style) {
 	d.setStyle(s)
 	d.g.SetXY(x, y)

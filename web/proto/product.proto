@@ -52,6 +52,8 @@ message ProductCreateRequest {
   tomlights.types.product.ProductType type = 14;
   // Upper-cased by the service.
   string model = 15;
+  // Joining a family adopts the family's value.
+  bool featured = 16;
   optional Options options = 99;
 }
 
@@ -94,6 +96,8 @@ message ProductUpdateRequest {
   optional int32 sortPosition = 11;
   optional string familyId = 12;
   repeated string variantAxes = 13;
+  // Set on one member, applies to the whole family.
+  optional bool featured = 14;
   optional Options options = 99;
 }
 
@@ -114,6 +118,7 @@ message ProductDeleteResponse {}
 message ProductsListRequest {
   message Sort {
     enum Field {
+      // Catalog order: featured products first, then sortPosition.
       FIELD_SORT_POSITION = 0;
       FIELD_CREATED_AT = 1;
       FIELD_NAME = 2;

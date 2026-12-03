@@ -3,16 +3,15 @@
 package catalogpdf
 
 import (
-	"context"
 	"errors"
 	"mime"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/altessa-s/go-atlas/transport/http/server/writer"
 
 	"github.com/kitdoo/tomlights/internal/errs"
+	"github.com/kitdoo/tomlights/internal/transports/http/httpauth"
 
 	httpserver "github.com/altessa-s/go-atlas/transport/http/server"
 	catalogpdfsvc "github.com/kitdoo/tomlights/internal/services/catalogpdf"
@@ -26,21 +25,16 @@ const (
 	AdminPath = "/v1/admin/catalog-pdf"
 )
 
-// TokenVerifier is the slice of auth.Service this handler needs.
-type TokenVerifier interface {
-	Authenticate(ctx context.Context, token string) error
-}
-
 // Handler implements httpserver.Handler.
 type Handler struct {
 	svc      catalogpdfsvc.Service
-	verifier TokenVerifier
+	verifier httpauth.TokenVerifier
 }
 
 var _ httpserver.Handler = (*Handler)(nil)
 
 // New builds a Handler.
-func New(svc catalogpdfsvc.Service, verifier TokenVerifier) *Handler {
+func New(svc catalogpdfsvc.Service, verifier httpauth.TokenVerifier) *Handler {
 	return &Handler{svc: svc, verifier: verifier}
 }
 
@@ -74,7 +68,7 @@ type generated struct {
 
 func (h *Handler) generate(rw writer.ReadWriter) {
 	r := rw.Request()
-	if err := h.verifier.Authenticate(r.Context(), bearerToken(r)); err != nil {
+	if err := h.verifier.Authenticate(r.Context(), httpauth.BearerToken(r)); err != nil {
 		writeError(rw, err)
 		return
 	}
@@ -84,15 +78,6 @@ func (h *Handler) generate(rw writer.ReadWriter) {
 		return
 	}
 	_ = rw.Write(generated{GeneratedAt: pdf.GeneratedAt, Pages: pdf.Pages, Size: pdf.Size, FileName: pdf.FileName}) //nolint:errcheck // client gone
-}
-
-func bearerToken(r *http.Request) string {
-	const prefix = "bearer "
-	v := r.Header.Get("Authorization")
-	if len(v) < len(prefix) || !strings.EqualFold(v[:len(prefix)], prefix) {
-		return ""
-	}
-	return strings.TrimSpace(v[len(prefix):])
 }
 
 // writeError is this transport's single error mapping.

@@ -75,7 +75,7 @@ and butter yellow.
 
 ## 3. Landing page
 
-One page at `/`. Menu items scroll to anchors `#katalog`, `#faq`, `#kontakt`
+One page at `/`. Menu items scroll to anchors `#katalog`, `#porudzbina`, `#kontakt`
 (the scroll-down chevron leads to `#sistem`). Responsive from 360 px.
 
 ### 3.1 Hero
@@ -142,7 +142,8 @@ with icon, title, text:
 - Grid: 3 per row desktop, 2 tablet, 1 mobile.
 - First 6 products; **Učitaj još** loads the next 6 (cursor pagination).
   Switching category resets to the first 6.
-- Only published, non-deleted products, ordered by `sortPosition`. A
+- Only published, non-deleted products: **featured** first (already ordered
+  for realized projects), then by `sortPosition`, then oldest first. A
   variant family (see 4.2) is one card and counts once for pagination.
 - **Product card**: main image (hover/swipe through up to 5 images), name,
   short description, ordered detail list ("Snaga: 12 W"), price.
@@ -239,6 +240,18 @@ Desktop-first, usable on a phone.
 published, sort position. Filter by category and published, search by name
 or SKU, drag-and-drop reorder (sends `Update` per moved product).
 
+**Cenovnici (Word)**: downloads showroom price tags of every published
+product, grouped by category (the catalog's order, a heading per category).
+A tag is one product as a single plain table, kept on one page: the photo
+on the left over the full height; on the right the name, then a table
+"Varijanta | Cena/kom sa PDV-om" with a row per variant: its axis values and
+dimensions ("12 W · Ø 48 × L 118 mm"; a product without variants: its power
+or length and dimensions, else "1 kom"), prices per piece in yellow; during a
+discount a second line gives the regular price. "company · date" sits small
+in the bottom right corner. Built by the backend
+(`internal/pkg/reports`).
+"Ponovo generiši PDF" regenerates the public catalog PDF.
+
 **Edit form**
 
 | Field | Type | Rules |
@@ -262,7 +275,7 @@ each with its own SKU, price history, discounts, photos and order lines —
 linked by `familyId`, plus the family's parameters `variantAxes` (detail
 labels such as "Snaga", "Boja"). A variant's values are its own details with
 those labels; its display name is "Naziv · 20 W · crna" (admin, orders,
-CSV, structured data).
+XLSX export, structured data).
 
 - **Napravi / Dodaj varijante**: enter parameters and values; every
   combination not yet in the family is listed with SKU and price
@@ -314,7 +327,26 @@ Internal sales log, not a checkout.
   preview. Filter by date range and status; search number, customer, note.
   Sum of totals for the filtered range at the bottom.
 - Edit and soft delete allowed; saves carry the etag.
-- CSV export of the filtered list.
+- **Period**: year and month (default: the current month; "Svi meseci" =
+  the whole year), or from–to dates with "Proizvoljan period".
+- Excel (XLSX) export with its own period picker (starting from the list's)
+  plus the list's status and search; built by the backend
+  (`internal/pkg/reports`, excelize streaming writer).
+- **Garantni list** (Word) on the order page, to print and hand over with
+  the goods: seller (site contacts, PIB and MB from
+  `catalogpdf.CompanyLegal`), order number, purchase date (the order
+  date), warranty end (+24 months), customer, the lines (name snapshot, SKU
+  of the product if it still exists, quantity), the warranty terms, place
+  and date, signature lines. Editable before printing.
+
+### 4.5 Česta pitanja (FAQ)
+
+Internal answer base for consulting customers by mail, phone or Instagram;
+not shown on the site. Question (≤ 300), answer (≤ 4000, plain text).
+Drag-and-drop or arrows rank them (positions renumbered 10, 20, …, one
+`Update` per moved question); a new question goes last. Search by words of
+the question (backend: folded `question_search`, every word must match),
+edit in a dialog, soft delete.
 
 ---
 
@@ -345,11 +377,13 @@ Enums: `int32`, aligned with proto values (0 = unspecified).
 | `images` | array of {`path`, `alt`} | display order |
 | `details` | array of {`label`, `value`} | display order |
 | `price_on_request` | bool | |
-| `published` | bool | index (`published`, `category`, `sort_position`) |
+| `published` | bool | index (`published`, `category`, `catalog_order`) |
 | `sort_position` | int32 | |
-| `family_id` | string (UUID), optional | variant family; index (`family_id`, `sort_position`) |
+| `featured` | bool | already ordered for a realized project; same on all family members |
+| `catalog_order` | int64 | derived on every write: `sort_position`, plus 2³² when not featured. The list sort key (cursor pagination sorts by one field; ties by `cursor_id`, i.e. creation order) |
+| `family_id` | string (UUID), optional | variant family; index (`family_id`, `catalog_order`) |
 | `variant_axes` | array of string | detail labels that vary in the family; same on all members |
-| `family_head` | bool | derived: the published member with the lowest `sort_position` (then oldest); true for standalone products, missing = true. Index (`deleted_at`, `published`, `family_head`, `category`, `sort_position`) for the catalog |
+| `family_head` | bool | derived: the published member with the lowest `sort_position` (then oldest); true for standalone products, missing = true. Index (`deleted_at`, `published`, `family_head`, `category`, `catalog_order`) for the catalog |
 
 **`price_records`**
 
@@ -379,6 +413,15 @@ read; nothing is copied onto the product.
 | `total_amount` | int64 | |
 | `note` | string | |
 
+**`faqs`**
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `question` | string | ≤ 300 |
+| `question_search` | string | derived on every write: the question folded (lower case, no diacritics, Cyrillic → Latin) for word search |
+| `answer` | string | ≤ 4000, plain text |
+| `sort_position` | int32 | index (`deleted_at`, `sort_position`) |
+
 Indexes via migrations, one file per concern:
 `<unix-ts>_<resource>_<concern>.go`.
 
@@ -407,11 +450,12 @@ Indexes via migrations, one file per concern:
 
 | Service | Methods | Access | Notes |
 | --- | --- | --- | --- |
-| `catalog.v1.CatalogService` | `List`, `Get` | public | Published, non-deleted. Filter `categories`; `pagination.limit` = 6 + cursor; sort `sortPosition`. Item = product + `priceAmount`, `oldPriceAmount`, `discountPercentage`, `lowestPrice30dAmount`, `priceOnRequest`. Lists family heads only; `variants` = all published members, each priced. |
+| `catalog.v1.CatalogService` | `List`, `Get` | public | Published, non-deleted. Filter `categories`; `pagination.limit` = 6 + cursor; sorted featured first, then `sortPosition`, then oldest. Item = product + `priceAmount`, `oldPriceAmount`, `discountPercentage`, `lowestPrice30dAmount`, `priceOnRequest`. Lists family heads only; `variants` = all published members, each priced. |
 | `auth.v1.AuthService` | `Login` | public, rate-limited | Returns `token`, `expiresAt`. |
-| `product.v1.ProductsService` | `Create`, `Get`, `Update`, `Delete`, `List` | admin | `details`, `images`, `sortPosition`, `published`, `priceOnRequest` are plain fields. Filter: `categories`, `published`, `searchQuery` (name, SKU), `createdAt` period, `familyIds`, `familyHeadsOnly`. `familyId` / `variantAxes` on Create/Update (empty `familyId` leaves the family); `familyHead` is derived. |
+| `product.v1.ProductsService` | `Create`, `Get`, `Update`, `Delete`, `List` | admin | `details`, `images`, `sortPosition`, `published`, `featured`, `priceOnRequest` are plain fields; `featured` set on one member applies to its family. Sort `FIELD_SORT_POSITION` = catalog order (featured first). Filter: `categories`, `published`, `searchQuery` (name, SKU), `createdAt` period, `familyIds`, `familyHeadsOnly`. `familyId` / `variantAxes` on Create/Update (empty `familyId` leaves the family); `familyHead` is derived. |
 | `price.v1.PricesService` | `Create`, `Delete`, `List` | admin | No `Update`. `Delete` only before `startsAt`, else `FAILED_PRECONDITION`. Scope `productId`; filter `kinds`, `startsAt` period. |
 | `order.v1.OrdersService` | `Create`, `Get`, `Update`, `Delete`, `List` | admin | `status` is a plain `Update` field. Filter: `statuses`, `productIds`, `searchQuery` (number, customer, note), `orderedAt` period; response adds `sumTotalAmount`. |
+| `faq.v1.FaqService` | `Create`, `Get`, `Update`, `Delete`, `List` | admin | Sorted by `sortPosition` (ties: oldest first). Filter `searchQuery` (every word in the question, case and diacritics ignored). |
 
 ### 6.3 Service dependencies
 
@@ -424,6 +468,8 @@ service via a narrow interface declared on the consumer side:
 | PricesService | `price_records` | `ProductGetter` (ProductsService) |
 | OrdersService | `orders` | `ProductGetter` (ProductsService), `PriceResolver` (PricesService) |
 | CatalogService | — | `ProductsLister` (ProductsService), `PriceResolver` (PricesService) |
+| FaqService | `faqs` | — |
+| ReportsService | — | OrdersService, CatalogService; product photos from the uploads directory |
 | AuthService | — | credentials passed in by `internal/fx` |
 
 No cycles.
@@ -431,7 +477,8 @@ No cycles.
 ### 6.4 Auth interceptor
 
 Custom gRPC interceptor (go-atlas has none): `CatalogService/*`,
-`AuthService/Login` and health pass; all other methods require a valid
+`InquiryService/Send`, `AuthService/Login` and
+health pass; all other methods require a valid
 `authorization: Bearer <token>`. `errs.ErrUnauthenticated` →
 `UNAUTHENTICATED` in `MapError`.
 
@@ -440,6 +487,21 @@ Custom gRPC interceptor (go-atlas has none): `CatalogService/*`,
 `POST /v1/admin/uploads` (multipart) in `internal/transports/http/uploads`:
 positional constructor, one error-mapping function, same token check.
 Files stored in `app.uploads.dir`, served at `/uploads/*`.
+
+### 6.5a Reports (HTTP)
+
+`internal/transports/http/reports`, same token check, the file built in
+memory and sent as an attachment:
+
+- `GET /v1/admin/reports/orders.xlsx?from=&to=&status=&q=&name=` — the
+  orders matching the filter, newest first, and their sum; `name` (the
+  period, `[a-z0-9_-]`) names the file `prodaja-<name>.xlsx`.
+- `GET /v1/admin/reports/price-tags.docx` — `cenovnici-<date>.docx`. One
+  document at a time (photo decoding is the memory peak); the heap is handed
+  back to the OS afterwards.
+- `GET /v1/admin/reports/warranty.docx?order=<id>` —
+  `garantni-list-<number>.docx`, the order's warranty card; 404 for an
+  unknown order.
 
 ### 6.6 Nuxt server routes
 
@@ -452,7 +514,10 @@ Files stored in `app.uploads.dir`, served at `/uploads/*`.
 | `POST /api/admin/products/:id/family` | `apply`: `ProductsService.Update` per member; `detach`: clears `familyId` |
 | `/api/admin/products/:id/prices[/:priceId]` | `PricesService.*` |
 | `/api/admin/orders[/:id]` | `OrdersService.*` |
-| `GET /api/admin/orders.csv` | `OrdersService.List` (all pages), CSV built in Nuxt |
+| `GET /api/admin/orders.xlsx` | backend `GET /v1/admin/reports/orders.xlsx`, streamed through |
+| `GET /api/admin/price-tags.docx` | backend `GET /v1/admin/reports/price-tags.docx`, streamed through |
+| `GET /api/admin/orders/:id/warranty.docx` | backend `GET /v1/admin/reports/warranty.docx?order=<id>`, streamed through |
+| `/api/admin/faq[/:id]` | `FaqService.*` |
 | `POST /api/admin/uploads` | HTTP upload endpoint |
 
 ---

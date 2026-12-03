@@ -31,6 +31,7 @@ type mapping struct {
 var mappings = []mapping{
 	{err: errs.ErrProductNotFound, code: codes.NotFound},
 	{err: errs.ErrOrderNotFound, code: codes.NotFound},
+	{err: errs.ErrFaqNotFound, code: codes.NotFound},
 	{err: errs.ErrPriceRecordNotFound, code: codes.NotFound},
 
 	{err: errs.ErrProductSlugConflict, code: codes.AlreadyExists},

@@ -1,6 +1,7 @@
 // Product rows of the order inquiry form (components/landing/InquiryForm.vue),
 // shared so the catalog cards, the product page and the form's picker can add
-// products. A row keeps a snapshot of the product (name, photo, price) for
+// products. The form lives in a drawer (InquiryDrawer.vue) opened from the
+// envelope in the header (InquiryButton.vue). A row keeps a snapshot of the product (name, photo, price) for
 // display; only its SKU and quantity are sent.
 import { assets } from '~/config/site.js'
 
@@ -28,6 +29,7 @@ export function inquiryProduct(member, parent = member) {
 
 export function useInquiry() {
   const rows = useState('inquiry-rows', () => [])
+  const open = useState('inquiry-open', () => false)
   const { t } = useI18n()
   const toast = useToast()
 
@@ -55,15 +57,18 @@ export function useInquiry() {
     rows.value = []
   }
 
-  /** Scrolls to the form and focuses `row`'s quantity (else the email field). */
-  async function scrollToForm(row) {
-    await nextTick()
+  /** Focuses `row`'s quantity in the open form (else the email field). */
+  function focusRow(row) {
     const form = document.getElementById(INQUIRY_ANCHOR)
-    if (!form) return
-    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    form.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' })
-    const field = form.querySelector(row ? `[data-qty-row="${row.id}"]` : 'input[type="email"]')
-    field?.focus({ preventScroll: true })
+    const field = form?.querySelector(row ? `[data-qty-row="${row.id}"]` : 'input[type="email"]')
+    field?.focus()
+  }
+
+  /** Opens the drawer with the form; focuses `row`'s quantity once it is in. */
+  function openForm(row) {
+    open.value = true
+    // After the drawer's slide-in (Nuxt UI moves focus into it first).
+    setTimeout(() => focusRow(row), 350)
   }
 
   /** Catalog card "+": adds the product and says so, with a link to the form. */
@@ -75,14 +80,14 @@ export function useInquiry() {
       description: product.name,
       icon: 'i-lucide-check',
       duration: 3000,
-      actions: [{ label: t('inquiry.goToForm'), color: 'neutral', variant: 'outline', onClick: () => scrollToForm(row) }],
+      actions: [{ label: t('inquiry.goToForm'), color: 'neutral', variant: 'outline', onClick: () => openForm(row) }],
     })
   }
 
-  /** "Zatražite ponudu" on the product page: adds the product and goes to the form. */
-  async function requestQuote(product) {
-    await scrollToForm(product?.sku ? addProduct(product) : null)
+  /** "Dodaj u upit" on the product page: adds the product and opens the form. */
+  function requestQuote(product) {
+    openForm(product?.sku ? addProduct(product) : null)
   }
 
-  return { rows, skus, addProduct, addProducts, removeRow, reset, addFromCatalog, requestQuote, scrollToForm }
+  return { rows, open, skus, addProduct, addProducts, removeRow, reset, addFromCatalog, requestQuote, openForm, focusRow }
 }

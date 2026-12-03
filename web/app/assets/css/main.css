@@ -37,6 +37,8 @@
   --ui-text-highlighted: #2b2b2b;
   --ui-text-muted: #6b6b6b;
   --ui-border: #e5e5e5;
+  /* Outlines of inputs, selects and checkboxes: dark, as on the design. */
+  --ui-border-accented: var(--color-ink);
   --ui-radius: 0.5rem;
   /* Spec: badges, active states and fills use accent.butter, not shade 500. */
   --ui-primary: var(--color-butter-300);

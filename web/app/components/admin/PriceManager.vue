@@ -113,7 +113,9 @@ async function cancel(r) {
         <UFormField :label="t('admin.prices.startsAt')" :hint="t('admin.prices.startsNow')">
           <UInput v-model="regular.startsAt" type="datetime-local" class="w-full" />
         </UFormField>
-        <UButton type="submit" color="primary" :loading="saving === 'PRICE_KIND_REGULAR'" icon="i-lucide-plus">{{ t('admin.common.add') }}</UButton>
+        <div class="flex justify-end">
+          <UButton type="submit" color="primary" :loading="saving === 'PRICE_KIND_REGULAR'" icon="i-lucide-plus">{{ t('admin.common.add') }}</UButton>
+        </div>
       </form>
 
       <form class="space-y-4 rounded-lg border border-line bg-white p-4" @submit.prevent="create('PRICE_KIND_DISCOUNT')">
@@ -135,7 +137,9 @@ async function cancel(r) {
             <UInput v-model="discount.endsAt" type="datetime-local" class="w-full" />
           </UFormField>
         </div>
-        <UButton type="submit" color="primary" :loading="saving === 'PRICE_KIND_DISCOUNT'" icon="i-lucide-plus">{{ t('admin.common.add') }}</UButton>
+        <div class="flex justify-end">
+          <UButton type="submit" color="primary" :loading="saving === 'PRICE_KIND_DISCOUNT'" icon="i-lucide-plus">{{ t('admin.common.add') }}</UButton>
+        </div>
       </form>
     </div>
 

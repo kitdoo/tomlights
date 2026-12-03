@@ -45,8 +45,12 @@ type Service struct {
 	uploadsDir string
 	dir        string
 	now        func() time.Time
-	mu         sync.Mutex // one generation at a time
-	logger     *slog.Logger
+	// started is when this process built the Service: a file older than
+	// that was made by a previous build, whose texts, images or layout may
+	// differ, so the first request after a restart regenerates it.
+	started time.Time
+	mu      sync.Mutex // one generation at a time
+	logger  *slog.Logger
 }
 
 // New builds a Service that reads product images from uploadsDir and keeps
@@ -60,6 +64,7 @@ func New(catalog catalogsvc.Service, uploadsDir, dir string) (*Service, error) {
 		uploadsDir: uploadsDir,
 		dir:        dir,
 		now:        time.Now,
+		started:    time.Now(),
 		logger:     slog.Default().With(slogx.Module("service:catalogpdf")),
 	}, nil
 }
@@ -71,7 +76,8 @@ func (s *Service) Current(ctx context.Context) (_ *entities.CatalogPDF, err erro
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	fi, err := os.Stat(s.path())
-	if err == nil && catalogrender.EditionStamp(fi.ModTime()) == catalogrender.EditionStamp(s.now()) {
+	if err == nil && fi.ModTime().After(s.started) &&
+		catalogrender.EditionStamp(fi.ModTime()) == catalogrender.EditionStamp(s.now()) {
 		return s.describe(fi, 0), nil
 	}
 	return s.generate(ctx)

@@ -4,6 +4,7 @@ const open = ref(false)
 const links = computed(() => [
   { to: '/admin/products', label: t('admin.nav.products'), icon: 'i-lucide-package' },
   { to: '/admin/orders', label: t('admin.nav.orders'), icon: 'i-lucide-receipt' },
+  { to: '/admin/faq', label: t('admin.nav.faq'), icon: 'i-lucide-circle-help' },
 ])
 
 async function logout() {

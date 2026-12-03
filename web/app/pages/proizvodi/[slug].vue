@@ -1,13 +1,13 @@
 <script setup>
 // Product page: every photo, the variant picker with the selected variant's
 // price and code, all its technical characteristics, and the inquiry
-// section ("Zatražite ponudu" fills the selected SKU into its form). Any member's
+// section ("Dodaj u upit" adds the selected SKU to the inquiry drawer). Any member's
 // slug opens the family with that member selected; the canonical URL is the
 // family head's.
-import { assets, contacts, telHref } from '~/config/site.js'
+import { assets, contacts } from '~/config/site.js'
 import { sortDetails } from '~/config/catalog.js'
 
-const { t } = useI18n()
+const { t, tm, rt } = useI18n()
 const route = useRoute()
 const config = useRuntimeConfig()
 const requestURL = useRequestURL()
@@ -21,7 +21,7 @@ if (error.value || !data.value) {
 }
 
 const item = computed(() => data.value.item)
-const { variants, current, axisRows, available, selected, pick } = useVariantPicker(item, () => data.value.variantId)
+const { variants, current, axisRows, available, selected, pick, varies } = useVariantPicker(item, () => data.value.variantId)
 
 // The address follows the selected variant, so a shared link opens it.
 // Rewritten in place: the family is already loaded, nothing to refetch.
@@ -51,8 +51,18 @@ const displayName = computed(() => [item.value.name, variantLabel(item.value, cu
 const categoryLabel = computed(() => t(`katalog.categories.${item.value.category}`))
 
 // Inquiry ---------------------------------------------------------------
-// "Zatražite ponudu" adds the selected variant to the form below.
+// "Dodaj u upit" adds the selected variant and opens the inquiry drawer.
 const { requestQuote } = useInquiry()
+const orderSteps = computed(() => tm('product.orderSteps').map((s) => rt(s)))
+
+// "Za kompletan sistem": a category opens the landing catalog on its tab.
+const RELATED_ICONS = {
+  PRODUCT_CATEGORY_LIGHTS: 'i-lucide-lamp-ceiling',
+  PRODUCT_CATEGORY_TRACKS: 'i-lucide-minus',
+  PRODUCT_CATEGORY_OTHER: 'i-lucide-plug',
+  PRODUCT_CATEGORY_CONTROL: 'i-lucide-smartphone',
+}
+const { openCategory } = useKatalogCategory()
 
 // SEO -------------------------------------------------------------------
 const canonical = computed(() => absolute(`/proizvodi/${item.value.slug}`))
@@ -147,8 +157,8 @@ useHead({
         </nav>
 
         <div class="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-12">
-          <!-- Gallery -->
-          <div>
+          <!-- Gallery: narrower on tablets, where it sits above the text -->
+          <div class="mx-auto w-full sm:max-w-md lg:max-w-none">
             <button
               type="button"
               class="relative block aspect-square w-full overflow-hidden rounded-lg border border-line bg-subtle"
@@ -156,7 +166,9 @@ useHead({
               @click="lightbox = activeImage"
             >
               <img
-                :src="images[activeImage]?.path"
+                :src="imageSrc(images[activeImage]?.path, 800)"
+                :srcset="imageSrcset(images[activeImage]?.path)"
+                sizes="(min-width: 1280px) 600px, (min-width: 1024px) 50vw, (min-width: 640px) 448px, 100vw"
                 :alt="images[activeImage]?.alt || displayName"
                 class="size-full object-cover"
                 loading="eager"
@@ -177,7 +189,7 @@ useHead({
                 :aria-pressed="i === activeImage"
                 @click="activeImage = i"
               >
-                <img :src="img.path" alt="" class="size-full object-cover" loading="lazy">
+                <img :src="imageSrc(img.path, 160)" alt="" class="size-full object-cover" loading="lazy" decoding="async">
               </button>
             </div>
           </div>
@@ -189,6 +201,24 @@ useHead({
             <p v-if="current.shortDescription || item.shortDescription" class="mt-4 text-lg leading-relaxed text-muted">
               {{ current.shortDescription || item.shortDescription }}
             </p>
+
+            <section v-if="specs.length" class="mt-6">
+              <h2 class="text-lg font-semibold">{{ t('product.specs') }}</h2>
+              <dl class="mt-3 divide-y divide-line border-y border-line">
+                <div v-for="d in specs" :key="d.label" class="flex justify-between gap-4 py-2.5">
+                  <dt class="text-muted">{{ d.label }}</dt>
+                  <dd class="text-right font-medium">
+                    <span v-if="varies(d.label)" class="-my-0.5 inline-block rounded-md border border-line px-2 py-0.5">{{ d.value }}</span>
+                    <template v-else>{{ d.value }}</template>
+                  </dd>
+                </div>
+                <!-- The product code, last -->
+                <div v-if="current.sku" class="flex justify-between gap-4 py-2.5">
+                  <dt class="text-muted">{{ t('print.cenovnik.sku') }}</dt>
+                  <dd class="text-right font-mono text-sm font-medium">{{ current.sku }}</dd>
+                </div>
+              </dl>
+            </section>
 
             <div v-if="axisRows.length" class="mt-6 space-y-4">
               <div v-for="row in axisRows" :key="row.axis" role="group" :aria-label="row.axis">
@@ -212,47 +242,61 @@ useHead({
               </div>
             </div>
 
-            <div class="mt-6 border-t border-line pt-6">
-              <PriceTag :item="current" />
-              <p v-if="current.sku" class="mt-2 flex flex-wrap items-center gap-x-2 text-sm text-muted">
-                {{ t('print.cenovnik.sku') }}:
-                <span class="font-mono font-medium text-ink">{{ current.sku }}</span>
-              </p>
+            <!-- Price on the left, "Dodaj u upit" on the right, under the thumb. A
+                 line above it only after the variant buttons: right under the
+                 characteristics their own bottom line is enough. -->
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4" :class="{ 'border-t border-line pt-6': axisRows.length }">
+              <div>
+                <PriceTag :item="current" />
+                <p v-if="!current.priceOnRequest && current.priceAmount" class="mt-1 text-xs text-muted">{{ t('product.vatIncluded') }}</p>
+              </div>
+              <div class="ml-auto flex items-center gap-1">
+                <!-- How ordering works, in brief: on hover, or a tap on touch screens -->
+                <UPopover mode="hover" enable-touch :open-delay="100" :close-delay="150" :content="{ side: 'bottom', align: 'end' }">
+                  <button type="button" class="p-2 text-muted transition-colors hover:text-ink" :aria-label="t('product.howToOrder')">
+                    <UIcon name="i-lucide-circle-help" class="size-6" />
+                  </button>
+                  <template #content>
+                    <div class="max-w-xs p-4 text-left text-sm">
+                      <p class="font-semibold">{{ t('product.howToOrder') }}</p>
+                      <ol class="mt-2 space-y-1.5 text-muted">
+                        <li v-for="(step, i) in orderSteps" :key="i" class="flex gap-2">
+                          <span class="font-semibold text-ink">{{ i + 1 }}.</span><span>{{ step }}</span>
+                        </li>
+                      </ol>
+                    </div>
+                  </template>
+                </UPopover>
+                <UButton color="neutral" size="xl" icon="i-lucide-plus" @click="requestQuote(inquiryProduct(current, item))">
+                  {{ t('product.requestQuote') }}
+                </UButton>
+              </div>
             </div>
 
-            <div class="mt-6">
-              <UButton color="neutral" size="xl" icon="i-lucide-message-square-text" @click="requestQuote(inquiryProduct(current, item))">
-                {{ t('product.requestQuote') }}
-              </UButton>
-              <p class="mt-3 text-sm text-muted">
-                {{ t('product.quoteHint') }}
-                <a :href="telHref" class="font-medium text-ink underline underline-offset-2">{{ contacts.phone }}</a>
-              </p>
-            </div>
-
-            <section v-if="specs.length" class="mt-8">
-              <h2 class="text-lg font-semibold">{{ t('product.specs') }}</h2>
-              <dl class="mt-3 divide-y divide-line border-y border-line">
-                <div v-for="d in specs" :key="d.label" class="flex justify-between gap-4 py-2.5">
-                  <dt class="text-muted">{{ d.label }}</dt>
-                  <dd class="text-right font-medium">{{ d.value }}</dd>
-                </div>
-              </dl>
-            </section>
           </div>
         </div>
 
-        <!-- Documents -->
-        <section class="mt-14 rounded-lg bg-subtle p-6">
-          <h2 class="text-xl font-semibold">{{ t('product.documents') }}</h2>
-          <p class="mt-2 text-muted">{{ t('product.documentsLead') }}</p>
-          <div class="mt-4 flex flex-wrap gap-3">
-            <UButton :to="assets.catalogPdf" external target="_blank" color="neutral" icon="i-lucide-file-down">{{ t('product.catalogPdf') }}</UButton>
-            <UButton to="/o-sistemu" color="neutral" variant="outline" icon="i-lucide-info">{{ t('product.aboutSystem') }}</UButton>
-          </div>
+        <!-- Categories that complete the system: open the catalog on that tab -->
+        <section v-if="data.related?.length" class="mt-14">
+          <h2 class="text-xl font-semibold">{{ t('product.relatedTitle') }}</h2>
+          <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <li v-for="c in data.related" :key="c">
+              <a
+                href="/#katalog"
+                class="flex h-full items-center gap-4 rounded-lg border border-line bg-white p-4 transition-colors hover:border-ink"
+                @click.prevent="openCategory(c)"
+              >
+                <UIcon :name="RELATED_ICONS[c]" class="size-7 shrink-0 text-muted" />
+                <span class="min-w-0 flex-1">
+                  <span class="block font-semibold">{{ t(`katalog.categories.${c}`) }}</span>
+                  <span class="mt-0.5 block text-sm text-muted">{{ t(`product.related.${c}`) }}</span>
+                </span>
+                <UIcon name="i-lucide-arrow-right" class="size-5 shrink-0 text-muted" />
+              </a>
+            </li>
+          </ul>
         </section>
       </div>
-      <OrderSection />
     </main>
     <SiteFooter />
     <ImageLightbox v-model:index="lightbox" :images="lightboxImages" plain />

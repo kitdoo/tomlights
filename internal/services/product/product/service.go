@@ -68,7 +68,7 @@ func (s *Service) Create(ctx context.Context, in *entities.ProductCreate) (_ *en
 	}
 
 	// Joining an existing family adopts its category, variant axes, system,
-	// type and model, so the family stays consistent.
+	// type, model and featured flag, so the family stays consistent.
 	if p.InFamily() {
 		members, err := s.familyMembers(ctx, *p.FamilyID)
 		if err != nil {
@@ -79,6 +79,7 @@ func (s *Service) Create(ctx context.Context, in *entities.ProductCreate) (_ *en
 			p.Category = m.Category
 			p.VariantAxes = slices.Clone(m.VariantAxes)
 			p.System, p.Type, p.Model = m.System, m.Type, m.Model
+			p.Featured = m.Featured
 		}
 	} else {
 		p.VariantAxes = []string{}
@@ -159,7 +160,7 @@ func (s *Service) Update(ctx context.Context, in *entities.ProductUpdate) (_ *en
 	}
 	oldEtag := p.Etag
 	oldFamily := familyOf(p)
-	oldCategory, oldAxes := p.Category, slices.Clone(p.VariantAxes)
+	oldCategory, oldAxes, oldFeatured := p.Category, slices.Clone(p.VariantAxes), p.Featured
 
 	in.Merge(p)
 	p.VariantAxes = cleanAxes(p.VariantAxes)
@@ -183,10 +184,10 @@ func (s *Service) Update(ctx context.Context, in *entities.ProductUpdate) (_ *en
 		}
 	}
 	if newFamily != "" {
-		// This product's category and axes become the family's when they
-		// changed or the product just joined.
+		// This product's category, axes and featured flag become the
+		// family's when they changed or the product just joined.
 		var source *entities.Product
-		if newFamily != oldFamily || p.Category != oldCategory || !slices.Equal(p.VariantAxes, oldAxes) {
+		if newFamily != oldFamily || p.Category != oldCategory || !slices.Equal(p.VariantAxes, oldAxes) || p.Featured != oldFeatured {
 			source = p
 		}
 		head, err := s.syncFamily(ctx, newFamily, source)
@@ -295,8 +296,8 @@ func (s *Service) uniqueSlug(ctx context.Context, base, excludeID string) (strin
 }
 
 // syncFamily re-derives the family head and returns its id ("" for an empty
-// family). With a source member, its category and variant axes are copied to
-// every other member first.
+// family). With a source member, its category, variant axes and featured flag
+// are copied to every other member first.
 func (s *Service) syncFamily(ctx context.Context, familyID string, source *entities.Product) (string, error) {
 	members, err := s.familyMembers(ctx, familyID)
 	if err != nil {
@@ -308,12 +309,13 @@ func (s *Service) syncFamily(ctx context.Context, familyID string, source *entit
 
 	if source != nil {
 		for _, m := range members {
-			if m.ID == source.ID || (m.Category == source.Category && slices.Equal(m.VariantAxes, source.VariantAxes)) {
+			if m.ID == source.ID || (m.Category == source.Category && slices.Equal(m.VariantAxes, source.VariantAxes) && m.Featured == source.Featured) {
 				continue
 			}
 			oldEtag := m.Etag
 			m.Category = source.Category
 			m.VariantAxes = slices.Clone(source.VariantAxes)
+			m.Featured = source.Featured
 			m.BeforeUpdate()
 			if err := s.storage.Update(ctx, m, oldEtag); err != nil {
 				return "", coreerrs.Wrapf(err, "propagate family fields to %s", m.ID)

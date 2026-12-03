@@ -1,13 +1,26 @@
 <script setup>
-// The printed catalog with prices (/katalog.pdf, made by the backend):
-// open the current file, or generate it again after catalog or price changes.
-import { assets } from '~/config/site.js'
+// Catalog files of the products page: download the showroom price tags
+// (Word, every published product with its current price), and generate the
+// public catalog PDF (/katalog.pdf) again after catalog or price changes.
+// Both are made by the backend.
 
 const { t } = useI18n()
 const toast = useToast()
-const { api } = useAdminApi()
+const { api, download } = useAdminApi()
 const errorMessage = useErrorMessage()
 const generating = ref(false)
+const downloading = ref(false)
+
+async function downloadPriceTags() {
+  downloading.value = true
+  try {
+    await download('/api/admin/price-tags.docx')
+  } catch (err) {
+    toast.add({ title: errorMessage(err), color: 'error' })
+  } finally {
+    downloading.value = false
+  }
+}
 
 async function regenerate() {
   generating.value = true
@@ -24,8 +37,8 @@ async function regenerate() {
 
 <template>
   <div class="flex flex-wrap gap-2">
-    <UButton :to="assets.catalogPdf" external target="_blank" color="neutral" variant="outline" icon="i-lucide-file-text">
-      {{ t('admin.catalogPdf.open') }}
+    <UButton color="neutral" variant="outline" icon="i-lucide-file-down" :loading="downloading" @click="downloadPriceTags">
+      {{ t('admin.catalogPdf.priceTags') }}
     </UButton>
     <UButton color="neutral" variant="outline" icon="i-lucide-refresh-cw" :loading="generating" @click="regenerate">
       {{ t('admin.catalogPdf.regenerate') }}

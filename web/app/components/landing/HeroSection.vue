@@ -33,6 +33,7 @@ onMounted(() => {
         <p class="text-3xl font-bold tracking-tight lg:text-4xl">TOM <span class="font-light">lights</span></p>
         <div class="flex items-center gap-4 self-center md:gap-8">
           <SiteNav class="hidden text-lg md:block" />
+          <InquiryButton size="size-7" class="md:-mr-2" />
           <button type="button" class="-mr-2 p-2 md:hidden" :aria-label="t('nav.menu')" @click="menuOpen = true">
             <UIcon name="i-lucide-menu" class="size-8" />
           </button>

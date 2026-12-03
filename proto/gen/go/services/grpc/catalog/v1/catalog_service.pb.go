@@ -8,6 +8,7 @@ package catalogpb
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+
 	common "github.com/kitdoo/tomlights/proto/gen/go/types/common"
 	product "github.com/kitdoo/tomlights/proto/gen/go/types/product"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"

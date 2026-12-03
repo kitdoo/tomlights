@@ -238,6 +238,34 @@ func TestFamilyCategoryAndAxesPropagate(t *testing.T) {
 	}
 }
 
+func TestFamilyFeaturedPropagates(t *testing.T) {
+	m := newMem()
+	s := New(m)
+	ctx := context.Background()
+
+	a := create(t, s, "Spot S", "10 W", 0, true)
+	b := create(t, s, "Spot S", "20 W", 1, true)
+
+	// Featured on one member marks the whole family.
+	if _, err := s.Update(ctx, &entities.ProductUpdate{ID: b.ID, Featured: ptr(true)}); err != nil {
+		t.Fatal(err)
+	}
+	if !m.rows[a.ID].Featured {
+		t.Fatal("sibling not featured")
+	}
+	// A new member adopts it.
+	if c := create(t, s, "Spot S", "30 W", 2, true); !c.Featured {
+		t.Fatal("new member not featured")
+	}
+	// And unmarking clears it everywhere.
+	if _, err := s.Update(ctx, &entities.ProductUpdate{ID: a.ID, Featured: ptr(false)}); err != nil {
+		t.Fatal(err)
+	}
+	if m.rows[b.ID].Featured {
+		t.Fatal("sibling still featured")
+	}
+}
+
 func TestLeavingFamilyMakesStandaloneHead(t *testing.T) {
 	m := newMem()
 	s := New(m)
@@ -383,7 +411,7 @@ func TestCreateRequiresSystemAndType(t *testing.T) {
 	for name, in := range map[string]*entities.ProductCreate{
 		"no system": {Name: "X", Category: entities.ProductCategoryLights, Type: entities.ProductTypeLightSpot},
 		"no type":   {Name: "X", Category: entities.ProductCategoryLights, System: entities.ProductSystemNone},
-		"bad model": {Name: "X", Category: entities.ProductCategoryLights, System: entities.ProductSystemNone, Type: entities.ProductTypeLightDown, Model: "YZ-8116"},
+		"bad model": {Name: "X", Category: entities.ProductCategoryLights, System: entities.ProductSystemNone, Type: entities.ProductTypeLightDown, Model: "AB-1234"},
 	} {
 		_, err := s.Create(context.Background(), in)
 		if !errors.Is(err, errs.ErrInvalidArgument) || !strings.Contains(err.Error(), strings.Fields(name)[1]) {

@@ -22,7 +22,7 @@ func TestPart(t *testing.T) {
 		"  mat  crna  ":   "MAT-CRNA",
 		"GU10 (keramika)": "GU10-KERAMIKA",
 		"café":            "CAFE",
-		"YZ-S5506":        "YZ-S5506",
+		"AB-C1234":        "AB-C1234",
 		"20 mm":           "20MM",
 		"2 x 5 W":         "2X-5W",
 		"":                "",
@@ -101,7 +101,7 @@ func TestBaseNeverUsesColorEvenAsAxis(t *testing.T) {
 
 func TestBaseSkipsEmptyListsAndRanges(t *testing.T) {
 	got := Base(Input{
-		System: "NS", Type: "LIGHT_DOWN", Model: "YZ8116",
+		System: "NS", Type: "LIGHT_DOWN", Model: "ROUND",
 		Details: []Detail{
 			{Label: LabelPower, Value: "12 W"},
 			{Label: LabelColor, Value: "crna, bela, siva"},
@@ -111,7 +111,7 @@ func TestBaseSkipsEmptyListsAndRanges(t *testing.T) {
 			{Label: LabelLength, Value: "  "},
 		},
 	})
-	if want := "TL_NS_LIGHT_DOWN_YZ8116_12W"; got != want {
+	if want := "TL_NS_LIGHT_DOWN_ROUND_12W"; got != want {
 		t.Fatalf("Base = %q, want %q", got, want)
 	}
 	if got := Base(Input{System: "MAG48", Type: "TRACK", Details: []Detail{{Label: LabelCCT, Value: "3000 K / 4000 K"}}}); got != "TL_MAG48_TRACK" {

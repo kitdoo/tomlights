@@ -72,8 +72,14 @@ function onDrop(i) {
   move(dragIndex.value, i)
   dragIndex.value = -1
 }
+// Featured products always list first (the backend sorts by featured, then
+// position), so a row moves only within its own group.
 async function move(from, to) {
   if (!canReorder.value || saving.value || to < 0 || to >= items.value.length) return
+  if (!!items.value[from].featured !== !!items.value[to].featured) {
+    toast.add({ title: t('admin.products.featuredFirst'), color: 'neutral' })
+    return
+  }
   const list = [...items.value]
   const [row] = list.splice(from, 1)
   list.splice(to, 0, row)
@@ -95,6 +101,23 @@ async function persistOrder() {
   } catch (err) {
     toast.add({ title: errorMessage(err), color: 'error' })
     await load()
+  } finally {
+    saving.value = false
+  }
+}
+
+// The star sets featured for the product's whole family; the list is
+// reloaded because the order and the siblings' etags change.
+async function toggleFeatured(p) {
+  saving.value = true
+  try {
+    await api(`/api/admin/products/${p.id}`, {
+      method: 'PATCH',
+      body: { fields: { featured: !p.featured }, mask: ['featured'], etag: p.etag },
+    })
+    await load()
+  } catch (err) {
+    toast.add({ title: errorMessage(err), color: 'error' })
   } finally {
     saving.value = false
   }
@@ -123,6 +146,7 @@ async function persistOrder() {
         <thead class="border-b border-line bg-subtle text-xs uppercase tracking-wide text-muted">
           <tr>
             <th class="w-10 px-3 py-3" />
+            <th class="w-10 px-1 py-3"><span class="sr-only">{{ t('admin.products.featured') }}</span></th>
             <th class="px-3 py-3">{{ t('admin.products.thumbnail') }}</th>
             <th class="px-3 py-3">{{ t('admin.products.name') }}</th>
             <th class="px-3 py-3">{{ t('admin.products.category') }}</th>
@@ -155,6 +179,20 @@ async function persistOrder() {
                 </button>
               </div>
             </td>
+            <td class="px-1 py-2 text-center">
+              <button
+                type="button"
+                class="rounded p-1 transition-colors disabled:opacity-40"
+                :class="p.featured ? 'text-butter-500 hover:text-butter-600' : 'text-muted/40 hover:text-muted'"
+                :title="t(p.featured ? 'admin.products.featuredUntoggle' : 'admin.products.featuredToggle')"
+                :aria-label="t(p.featured ? 'admin.products.featuredUntoggle' : 'admin.products.featuredToggle')"
+                :aria-pressed="!!p.featured"
+                :disabled="saving"
+                @click="toggleFeatured(p)"
+              >
+                <StarIcon :filled="!!p.featured" class="size-5" />
+              </button>
+            </td>
             <td class="px-3 py-2">
               <img :src="p.images?.[0]?.path || assets.productPlaceholder" alt="" class="size-12 rounded-md border border-line object-cover" />
             </td>
@@ -180,7 +218,7 @@ async function persistOrder() {
             <td class="px-3 py-2 text-right tabular-nums">{{ p.sortPosition }}</td>
           </tr>
           <tr v-if="!loading && !items.length">
-            <td colspan="8" class="px-3 py-10 text-center text-muted">{{ t('admin.common.empty') }}</td>
+            <td colspan="9" class="px-3 py-10 text-center text-muted">{{ t('admin.common.empty') }}</td>
           </tr>
         </tbody>
       </table>

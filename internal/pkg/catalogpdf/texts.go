@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/kitdoo/tomlights/internal/entities"
+
 	_ "embed"
 )
 
@@ -159,4 +161,18 @@ func fill(s string, args map[string]string) string {
 		s = strings.ReplaceAll(s, "{"+k+"}", v)
 	}
 	return s
+}
+
+// CategoryTitles are the site's category names ("Svetiljke", …), for other
+// printouts that group products like the catalog.
+func CategoryTitles() (map[entities.ProductCategory]string, error) {
+	t, err := loadTexts()
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[entities.ProductCategory]string, len(categoryKeys))
+	for c, key := range categoryKeys {
+		out[c] = t.Katalog.Categories[key]
+	}
+	return out, nil
 }

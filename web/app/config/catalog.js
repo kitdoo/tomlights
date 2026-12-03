@@ -27,7 +27,7 @@ export const ORDER_STATUSES = ['ORDER_STATUS_CREATED', 'ORDER_STATUS_FINISHED']
 
 // Characteristic labels in the order every product card lists them.
 export const DETAIL_LABELS = [
-  'Sistem', 'Snaga', 'Napon', 'Temperatura boje', 'CRI', 'Ugao snopa', 'Jačina svetla', 'Upravljanje',
+  'Sistem', 'Veličina', 'Snaga', 'Napon', 'Temperatura boje', 'CRI', 'Ugao snopa', 'Jačina svetla', 'Upravljanje',
   'Nagib', 'Rotacija', 'Pravac svetla', 'Sijalica', 'Dimenzije', 'Dužina', 'Provodnici', 'Domet',
   'Boja', 'Zaštita', 'Kućište',
 ]
@@ -40,8 +40,8 @@ export const AXIS_LABELS = DETAIL_LABELS.filter((label) => label !== COLOR_LABEL
 // The few characteristics a catalog card shows, in priority order; the
 // product page lists them all. A card shows the first CARD_DETAILS_MAX the
 // product has, falling back to its first details (tracks, control blocks).
-export const CARD_DETAILS = ['Snaga', 'Temperatura boje', 'CRI', 'Ugao snopa', 'Dužina', 'Upravljanje', 'Sistem']
-export const CARD_DETAILS_MAX = 3
+export const CARD_DETAILS = ['Sistem', 'Ugao snopa', 'Temperatura boje', 'Dimenzije', 'CRI', 'Boja']
+export const CARD_DETAILS_MAX = CARD_DETAILS.length
 
 /** Sorts details by DETAIL_LABELS; unknown labels go just before 'Kućište'. */
 export function sortDetails(details) {

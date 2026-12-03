@@ -34,7 +34,7 @@ var categoryKeys = map[entities.ProductCategory]string{
 // detailLabels is the order details are listed in (web/app/config/catalog.js
 // DETAIL_LABELS); unknown labels go just before the last one, "Kućište".
 var detailLabels = []string{
-	"Sistem", "Snaga", "Napon", "Temperatura boje", "CRI", "Ugao snopa", "Jačina svetla", "Upravljanje",
+	"Sistem", "Veličina", "Snaga", "Napon", "Temperatura boje", "CRI", "Ugao snopa", "Jačina svetla", "Upravljanje",
 	"Nagib", "Rotacija", "Pravac svetla", "Sijalica", "Dimenzije", "Dužina", "Provodnici", "Domet",
 	"Boja", "Zaštita", "Kućište",
 }
@@ -51,8 +51,15 @@ var SiteContacts = Contacts{
 	Address:   "Veselina Masleše 56, Novi Sad",
 	Email:     "info@tom.archi",
 	Website:   "lights.tom.archi",
-	Phone:     "+381 65 563 2551",
+	Phone:     "+381 61 637 9019",
 	Instagram: "tomlights_rs",
+}
+
+// CompanyLegal is the company's registry data (APR), printed on documents
+// such as the warranty card.
+var CompanyLegal = struct{ PIB, MB string }{
+	PIB: "115473922",
+	MB:  "22163132",
 }
 
 // vatPercent is the Serbian VAT; admin prices include it.
@@ -149,7 +156,24 @@ func printFamily(item *entities.CatalogItem) family {
 	if len(head.Images) > 0 {
 		f.image = head.Images[0].Path
 	}
+	// Characteristics that differ between members but are not an axis
+	// (Dimenzije when Snaga changes): printed per row, after the variant.
+	var varying []string
 	for _, d := range details {
+		if slices.Contains(axes, d.Label) {
+			continue
+		}
+		for _, m := range members {
+			if detailValue(m.Product, d.Label) != d.Value {
+				varying = append(varying, d.Label)
+				break
+			}
+		}
+	}
+	for _, d := range details {
+		if slices.Contains(varying, d.Label) {
+			continue
+		}
 		if vals := axisValues[d.Label]; len(vals) > 1 {
 			f.details = append(f.details, printDetail{label: d.Label, values: vals})
 		} else {
@@ -173,7 +197,13 @@ func printFamily(item *entities.CatalogItem) family {
 				labels = append(labels, v)
 			}
 		}
-		row := priceRow{variant: strings.Join(labels, ", ")}
+		variant := strings.Join(labels, ", ")
+		for _, label := range varying {
+			if v := detailValue(m.Product, label); v != "" {
+				variant += " · " + v
+			}
+		}
+		row := priceRow{variant: variant}
 		if m.Product.SKU != nil {
 			row.sku = *m.Product.SKU
 		}
@@ -198,12 +228,9 @@ type group struct {
 	families []family
 }
 
-// groups sorts the items into the printed categories, in sort-position order.
+// groups sorts the items into the printed categories, keeping their order
+// (the catalog's: featured first, then by sort position).
 func groups(items []*entities.CatalogItem) []group {
-	items = slices.Clone(items)
-	slices.SortStableFunc(items, func(a, b *entities.CatalogItem) int {
-		return cmp.Compare(a.Product.SortPosition, b.Product.SortPosition)
-	})
 	var out []group
 	for _, c := range Categories {
 		g := group{key: categoryKeys[c]}

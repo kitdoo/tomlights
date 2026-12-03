@@ -36,6 +36,8 @@ const (
 	FieldDetails      = "details"
 	FieldPublished    = "published"
 	FieldSortPosition = "sort_position"
+	FieldFeatured     = "featured"
+	FieldCatalogOrder = "catalog_order"
 	FieldCreatedAt    = "created_at"
 	FieldUpdatedAt    = "updated_at"
 	FieldDeletedAt    = "deleted_at"
@@ -70,6 +72,8 @@ type model struct {
 	PriceOnRequest   bool                     `bson:"price_on_request"`
 	Published        bool                     `bson:"published"`
 	SortPosition     int32                    `bson:"sort_position"`
+	Featured         bool                     `bson:"featured"`
+	CatalogOrder     int64                    `bson:"catalog_order"` // derived, see catalogOrder
 	FamilyID         *string                  `bson:"family_id"`
 	VariantAxes      []string                 `bson:"variant_axes"`
 	FamilyHead       bool                     `bson:"family_head"`
@@ -113,6 +117,28 @@ func classifyDuplicate(err error) error {
 	}
 }
 
+// catalogOrder is the list sort key, stored on every write: featured
+// products before all others, each group by sort position. One field,
+// because cursor pagination sorts by a single field; ties fall back to
+// cursor_id, i.e. creation order (oldest first).
+func catalogOrder(featured bool, sortPosition int32) int64 {
+	order := int64(sortPosition)
+	if !featured {
+		order += notFeaturedOffset
+	}
+	return order
+}
+
+// notFeaturedOffset puts every product that is not featured after all
+// featured ones: it exceeds any int32 sort position.
+const notFeaturedOffset int64 = 1 << 32
+
+func toModel(p *entities.Product, opts ...converter.Option) *model {
+	m := converter.Convert(p, &model{}, opts...)
+	m.CatalogOrder = catalogOrder(p.Featured, p.SortPosition)
+	return m
+}
+
 func toEntity(m *model) *entities.Product {
 	p := converter.Convert(m, &entities.Product{})
 	if p.Images == nil {
@@ -131,7 +157,7 @@ func (s *Storage) Insert(ctx context.Context, p *entities.Product) error {
 	ctx, cancel := context.WithTimeout(ctx, datamongo.DefaultQueryTimeout)
 	defer cancel()
 
-	m := converter.Convert(p, &model{}, converter.WithHandleEmbeddedStructs(true))
+	m := toModel(p, converter.WithHandleEmbeddedStructs(true))
 	m.CursorId = bson.NewObjectID()
 	doc, err := s.db.ConvertToNewDocument(ctx, m)
 	if err != nil {
@@ -187,7 +213,7 @@ func (s *Storage) Update(ctx context.Context, p *entities.Product, oldEtag strin
 	ctx, cancel := context.WithTimeout(ctx, datamongo.DefaultQueryTimeout)
 	defer cancel()
 
-	update, err := s.db.ConvertToUpdateDocument(ctx, converter.Convert(p, &model{}))
+	update, err := s.db.ConvertToUpdateDocument(ctx, toModel(p))
 	if err != nil {
 		return coreerrs.WrapOperation(err, "build update document")
 	}
@@ -287,13 +313,13 @@ func listSortField(sort entities.ProductsListSort) string {
 	var field string
 	switch sort.Field {
 	case entities.ProductsListSortFieldSortPosition:
-		field = FieldSortPosition
+		field = FieldCatalogOrder
 	case entities.ProductsListSortFieldCreatedAt:
 		field = FieldCreatedAt
 	case entities.ProductsListSortFieldName:
 		field = FieldName
 	default:
-		field = FieldSortPosition
+		field = FieldCatalogOrder
 	}
 	return mongoutil.SortField(field, sort.Direction)
 }

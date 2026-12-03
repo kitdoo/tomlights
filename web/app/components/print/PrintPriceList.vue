@@ -1,14 +1,11 @@
 <script setup>
 // Price table for the printed documents: regular retail price (VAT included,
-// as entered in the admin), net price and — for partners only — the partner
-// price, by category. Prices come from printPrices().
+// as entered in the admin) and net price, by category. Prices come from
+// printPrices().
 const { t } = useI18n()
 const props = defineProps({
   groups: { type: Array, required: true },
-  partner: { type: Boolean, default: false },
 })
-
-const columns = computed(() => (props.partner ? 6 : 5))
 
 const rows = computed(() => props.groups.map((g) => ({
   category: g.category,
@@ -32,12 +29,11 @@ const rows = computed(() => props.groups.map((g) => ({
           <th class="py-[1.5mm] pr-[2mm] font-semibold">{{ t('print.cenovnik.variant') }}</th>
           <th class="py-[1.5mm] pl-[2mm] text-right font-semibold">{{ t('print.cenovnik.priceVat') }}</th>
           <th class="py-[1.5mm] pl-[2mm] text-right font-semibold">{{ t('print.cenovnik.priceNet') }}</th>
-          <th v-if="partner" class="py-[1.5mm] pl-[2mm] text-right font-semibold">{{ t('print.cenovnik.partner') }}</th>
         </tr>
       </thead>
       <tbody v-for="g in rows" :key="g.category">
         <tr class="keep-next">
-          <td :colspan="columns" class="pb-[1.5mm] pt-[5mm] text-[10.5pt] font-semibold">{{ t(`katalog.categories.${g.category}`) }}</td>
+          <td :colspan="5" class="pb-[1.5mm] pt-[5mm] text-[10.5pt] font-semibold">{{ t(`katalog.categories.${g.category}`) }}</td>
         </tr>
         <tr v-for="r in g.lines" :key="r.key" class="keep border-b border-line align-top">
           <td class="whitespace-nowrap py-[1.3mm] pr-[2mm] text-muted">{{ r.sku }}</td>
@@ -46,13 +42,12 @@ const rows = computed(() => props.groups.map((g) => ({
           <template v-if="r.price">
             <td class="whitespace-nowrap py-[1.3mm] pl-[2mm] text-right font-semibold">{{ formatAmount(r.price.gross) }}</td>
             <td class="whitespace-nowrap py-[1.3mm] pl-[2mm] text-right">{{ formatAmount(r.price.net) }}</td>
-            <td v-if="partner" class="whitespace-nowrap py-[1.3mm] pl-[2mm] text-right">{{ formatAmount(r.price.partner) }}</td>
           </template>
-          <td v-else :colspan="columns - 3" class="py-[1.3mm] pl-[2mm] text-right text-muted">{{ t('print.cenovnik.onRequest') }}</td>
+          <td v-else :colspan="2" class="py-[1.3mm] pl-[2mm] text-right text-muted">{{ t('print.cenovnik.onRequest') }}</td>
         </tr>
       </tbody>
     </table>
 
-    <PrintPriceNotes :partner="partner" class="mt-[6mm] border-t border-line pt-[4mm]" />
+    <PrintPriceNotes class="mt-[6mm] border-t border-line pt-[4mm]" />
   </div>
 </template>

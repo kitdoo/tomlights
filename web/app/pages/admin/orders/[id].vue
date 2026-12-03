@@ -4,12 +4,15 @@ definePageMeta({ layout: 'admin' })
 const { t } = useI18n()
 const route = useRoute()
 const toast = useToast()
-const { api } = useAdminApi()
+const { api, download } = useAdminApi()
 const errorMessage = useErrorMessage()
 
 const order = ref(null)
 const saving = ref(false)
 const toggling = ref(false)
+const printing = ref(false)
+// The saved order opens read-only; "Izmeni" unlocks it until saved or cancelled.
+const editing = ref(false)
 const finished = computed(() => order.value?.status === 'ORDER_STATUS_FINISHED')
 useHead({ title: () => `${order.value?.number || t('admin.orders.title')} | ${t('admin.title')}` })
 
@@ -33,6 +36,7 @@ async function save(fields) {
   saving.value = true
   try {
     await patch(fields, ['orderedAt', 'customer', 'note', 'items'])
+    editing.value = false
     toast.add({ title: t('admin.common.saved'), color: 'success' })
   } catch (err) {
     toast.add({ title: errorMessage(err), color: 'error' })
@@ -49,6 +53,19 @@ async function toggleStatus() {
     toast.add({ title: errorMessage(err), color: 'error' })
   } finally {
     toggling.value = false
+  }
+}
+
+// Warranty card (Word) with the order's products, date and customer, to
+// print and hand over with the goods.
+async function downloadWarranty() {
+  printing.value = true
+  try {
+    await download(`/api/admin/orders/${route.params.id}/warranty.docx`)
+  } catch (err) {
+    toast.add({ title: errorMessage(err), color: 'error' })
+  } finally {
+    printing.value = false
   }
 }
 
@@ -72,11 +89,14 @@ async function remove() {
         <h1 class="text-2xl font-semibold">{{ t('admin.orders.edit', { number: order.number }) }}</h1>
         <UBadge :color="finished ? 'success' : 'neutral'" variant="subtle" size="lg">{{ t(`admin.orders.statuses.${order.status}`) }}</UBadge>
         <span v-if="finished && order.finishedAt" class="text-sm text-muted">{{ formatDateTime(order.finishedAt) }}</span>
-        <UButton class="ml-auto" :color="finished ? 'neutral' : 'primary'" :variant="finished ? 'outline' : 'solid'" :loading="toggling" :icon="finished ? 'i-lucide-undo-2' : 'i-lucide-check'" @click="toggleStatus">
+        <UButton class="ml-auto" color="neutral" variant="outline" icon="i-lucide-file-text" :loading="printing" @click="downloadWarranty">
+          {{ t('admin.orders.warranty') }}
+        </UButton>
+        <UButton :color="finished ? 'neutral' : 'primary'" :variant="finished ? 'outline' : 'solid'" :loading="toggling" :disabled="editing" :icon="finished ? 'i-lucide-undo-2' : 'i-lucide-check'" @click="toggleStatus">
           {{ finished ? t('admin.orders.markCreated') : t('admin.orders.markFinished') }}
         </UButton>
       </div>
-      <OrderForm :order="order" :saving="saving" @submit="save">
+      <OrderForm :order="order" :saving="saving" :readonly="!editing" @submit="save" @edit="editing = true" @cancel="editing = false">
         <template #actions>
           <UButton color="error" variant="outline" icon="i-lucide-trash-2" @click="remove">{{ t('admin.common.delete') }}</UButton>
         </template>

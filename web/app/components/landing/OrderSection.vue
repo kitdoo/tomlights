@@ -1,8 +1,9 @@
 <script setup>
-// "Kako naručiti": no online checkout — three steps from picking products
-// to a quote, then the chat-style inquiry form. Shown under the catalog and
-// at the bottom of every product page.
+// "Kako naručiti": no online checkout — the steps from picking products to
+// delivery, and a button to the inquiry form (in the header's drawer). Shown
+// under the catalog and at the bottom of every product page.
 const { t, tm, rt } = useI18n()
+const { openForm } = useInquiry()
 const { el, visible } = useRevealOnScroll()
 const steps = computed(() => tm('order.steps').map((s) => ({ title: rt(s.title), text: rt(s.text) })))
 </script>
@@ -23,8 +24,8 @@ const steps = computed(() => tm('order.steps').map((s) => ({ title: rt(s.title),
         </li>
       </ol>
 
-      <div class="mt-12">
-        <InquiryForm />
+      <div class="mt-10 text-center">
+        <UButton color="neutral" size="xl" icon="i-lucide-mail" @click="openForm()">{{ t('inquiry.openButton') }}</UButton>
       </div>
     </div>
   </section>

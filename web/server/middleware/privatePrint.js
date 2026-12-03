@@ -1,8 +1,6 @@
-// Partner documents — the partner programme (/print/partneri) and the price
-// list with partner prices (/print/cenovnik) — are sent to partners by hand,
-// never published. The production server answers 404; they are saved as PDF
+// The printed price list (/print/cenovnik) is sent by hand, never published. The production server answers 404; they are saved as PDF
 // from the dev server (npm run dev, then npm run pdf).
-const PRIVATE_PAGES = new Set(['/print/partneri', '/print/cenovnik'])
+const PRIVATE_PAGES = new Set(['/print/cenovnik'])
 
 export default defineEventHandler((event) => {
   if (import.meta.dev) return

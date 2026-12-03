@@ -10,7 +10,7 @@ export function formatMoney(amount) {
   return `${moneyFormatter.format(Number(amount) / 100)} RSD`
 }
 
-/** Plain "1.234,00" for inputs and CSV. */
+/** Plain "1.234,00" for inputs. */
 export function formatAmount(amount) {
   if (amount === undefined || amount === null || amount === '') return ''
   return moneyFormatter.format(Number(amount) / 100)
