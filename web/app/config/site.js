@@ -28,3 +28,12 @@ export const assets = {
   // (made by the backend in Go: internal/pkg/catalogpdf).
   catalogPdf: '/katalog.pdf',
 }
+
+// Pre-scaled WebP widths of the static photos (npm run images writes
+// <name>-<w>.webp next to each; composables/staticImage.js uses them).
+export const HERO_WIDTHS = [640, 1024, 1536, 2048, 2560]
+export const SYSTEM_WIDTHS = [400, 800, 1200]
+export const STATIC_IMAGE_WIDTHS = {
+  [assets.hero.slice(1)]: HERO_WIDTHS,
+  ...Object.fromEntries(assets.systemImages.map((img) => [img.src.slice(1), SYSTEM_WIDTHS])),
+}

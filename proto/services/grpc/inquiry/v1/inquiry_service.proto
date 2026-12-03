@@ -16,8 +16,8 @@ service InquiryService {
 message InquiryItem {
   // The product's SKU as the visitor typed or pasted it.
   string sku = 1 [(buf.validate.field).required = true, (buf.validate.field).string.max_len = 64];
-  // Free text: "20 m", "10 kom.". Empty = not given.
-  string quantity = 2 [(buf.validate.field).string.max_len = 40];
+  // Pieces, 1–5000 (entities.InquiryMaxQuantity).
+  int32 quantity = 2 [(buf.validate.field).int32 = {gte: 1, lte: 5000}];
 }
 
 message InquirySendRequest {

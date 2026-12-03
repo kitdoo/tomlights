@@ -15,8 +15,8 @@ service InquiryService {
 message InquiryItem {
   // The product's SKU as the visitor typed or pasted it.
   string sku = 1;
-  // Free text: "20 m", "10 kom.". Empty = not given.
-  string quantity = 2;
+  // Pieces, 1–5000 (entities.InquiryMaxQuantity).
+  int32 quantity = 2;
 }
 
 message InquirySendRequest {

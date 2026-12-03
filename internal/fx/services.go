@@ -115,12 +115,12 @@ func newCatalogService(products product.Service, prices price.Service) *catalogs
 
 // newInquiryService emails inquiries to app.inquiries.to; without it Send
 // reports errs.ErrMailerNotConfigured.
-func newInquiryService(mail mailer.Service, cfg *appconfig.Config) *inquiryservice.Service {
+func newInquiryService(mail mailer.Service, products product.Service, cfg *appconfig.Config) *inquiryservice.Service {
 	to := ""
 	if cfg.App != nil && cfg.App.Inquiries != nil {
 		to = cfg.App.Inquiries.To
 	}
-	return inquiryservice.New(mail, to)
+	return inquiryservice.New(mail, products, to)
 }
 
 // newAuthService fails app boot when app.admin is incomplete, rather than

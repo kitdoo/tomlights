@@ -1,10 +1,16 @@
 <script setup>
-import { assets } from '~/config/site.js'
+import { assets, HERO_WIDTHS } from '~/config/site.js'
 
 const { t } = useI18n()
 const heroVisible = useHeroVisibility()
 const section = ref(null)
 const menuOpen = ref(false)
+
+// Full-screen photo: pre-scaled WebP, preloaded so it starts with the HTML.
+const heroSrcset = staticSrcset(assets.hero, HERO_WIDTHS)
+useHead({
+  link: [{ rel: 'preload', as: 'image', type: 'image/webp', imagesrcset: heroSrcset, imagesizes: '100vw', fetchpriority: 'high' }],
+})
 
 onMounted(() => {
   if (typeof IntersectionObserver === 'undefined') return
@@ -18,15 +24,16 @@ onMounted(() => {
 
 <template>
   <section ref="section" class="relative isolate flex h-screen min-h-[560px] flex-col overflow-hidden bg-white text-ink">
-    <NuxtImg
-      :src="assets.hero"
+    <img
+      :src="staticSrc(assets.hero, 1536)"
+      :srcset="heroSrcset"
+      sizes="100vw"
       :alt="t('hero.imageAlt')"
       class="absolute inset-0 -z-10 size-full object-cover"
-      sizes="xs:100vw sm:100vw md:100vw lg:100vw xl:100vw xxl:100vw" format="webp"
-      preload
       fetchpriority="high"
       loading="eager"
-    />
+      decoding="async"
+    >
 
     <div class="container-site flex flex-1 flex-col py-6 lg:py-8">
       <div class="flex items-baseline justify-between gap-6">

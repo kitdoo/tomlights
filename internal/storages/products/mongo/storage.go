@@ -297,6 +297,9 @@ func (s *Storage) List(ctx context.Context, in *entities.ProductsList) (*entitie
 	if len(in.FamilyIDs) > 0 {
 		filter[FieldFamilyID] = bson.M{"$in": in.FamilyIDs}
 	}
+	if len(in.SKUs) > 0 {
+		filter[FieldSKU] = bson.M{"$in": in.SKUs}
+	}
 	if in.FamilyHeadsOnly {
 		// Rows written before families existed have no family_head: heads.
 		filter[FieldFamilyHead] = bson.M{"$ne": false}

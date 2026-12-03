@@ -1,6 +1,6 @@
 <script setup>
 // "O sistemu": article on how the magnetic track system works.
-import { assets } from '~/config/site.js'
+import { assets, SYSTEM_WIDTHS } from '~/config/site.js'
 
 const { t, tm, rt } = useI18n()
 const config = useRuntimeConfig()
@@ -57,12 +57,15 @@ const image = (n) => ({ src: assets.systemImages.find((img) => img.n === n).src,
             </ol>
             <p v-if="s.note" class="mt-6 rounded-lg bg-subtle p-4 leading-relaxed">{{ s.note }}</p>
             <figure v-if="figures[s.id] !== undefined" class="mt-8">
-              <NuxtImg
-                :src="image(figures[s.id]).src"
+              <img
+                :src="staticSrc(image(figures[s.id]).src, 800)"
+                :srcset="staticSrcset(image(figures[s.id]).src, SYSTEM_WIDTHS)"
+                sizes="(min-width: 768px) 768px, 100vw"
                 :alt="image(figures[s.id]).alt"
                 class="w-full rounded-lg border border-line object-cover"
-                sizes="xs:100vw md:768px" format="webp" loading="lazy"
-              />
+                loading="lazy"
+                decoding="async"
+              >
               <figcaption class="mt-2 text-sm text-muted">{{ image(figures[s.id]).alt }}</figcaption>
             </figure>
           </section>

@@ -1,4 +1,4 @@
-// POST /api/inquiry { email, phone?, name?, items: [{ sku, quantity? }], message?, website? }
+// POST /api/inquiry { email, phone?, name?, items: [{ sku, quantity (1–5000, default 1) }], message?, website? }
 // — emails the order inquiry form to the shop (InquiryService.Send).
 // Validated with the form's own schema (shared/utils/inquirySchema.js); the
 // backend validates again and rate-limits per client IP. "website" is a

@@ -40,7 +40,7 @@ export function useInquiry() {
   function addProduct(product) {
     const existing = rows.value.find((r) => r.sku.trim() === product.sku)
     if (existing) return existing
-    const row = { id: nextId(), sku: product.sku, quantity: '', product }
+    const row = { id: nextId(), sku: product.sku, quantity: 1, product }
     rows.value.push(row)
     return row
   }
@@ -60,8 +60,11 @@ export function useInquiry() {
   /** Focuses `row`'s quantity in the open form (else the email field). */
   function focusRow(row) {
     const form = document.getElementById(INQUIRY_ANCHOR)
-    const field = form?.querySelector(row ? `[data-qty-row="${row.id}"]` : 'input[type="email"]')
+    const el = form?.querySelector(row ? `[data-qty-row="${row.id}"]` : 'input[type="email"]')
+    // The quantity is a number field: the attribute may sit on its wrapper.
+    const field = el && el.tagName !== 'INPUT' ? el.querySelector('input') : el
     field?.focus()
+    field?.select?.()
   }
 
   /** Opens the drawer with the form; focuses `row`'s quantity once it is in. */

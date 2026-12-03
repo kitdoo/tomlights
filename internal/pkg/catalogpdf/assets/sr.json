@@ -123,8 +123,7 @@
     "phone": "Telefon",
     "name": "Ime",
     "products": "Proizvodi",
-    "productsHint": "Dodajte proizvode dugmetom „Dodaj proizvode” ili „U upit” na kartici u katalogu, pa upišite količinu, npr. „20 m” ili „10 kom.”.",
-    "quantityPlaceholder": "Količina, npr. 10 kom.",
+    "pieces": "kom.",
     "quantityLabel": "Količina za proizvod {n}",
     "addProducts": "Dodaj proizvode",
     "pickerTitle": "Izaberite proizvode",
@@ -160,7 +159,8 @@
       "invalid": "Proverite email adresu i šifre proizvoda.",
       "generic": "Upit nije poslat. Pokušajte ponovo ili nam pišite na {email}.",
       "nameRequired": "Upišite ime.",
-      "phoneRequired": "Upišite broj telefona."
+      "phoneRequired": "Upišite broj telefona.",
+      "quantityInvalid": "Količina: ceo broj od 1 do 5000."
     },
     "privacyLink": "Politika privatnosti",
     "title": "Upit",

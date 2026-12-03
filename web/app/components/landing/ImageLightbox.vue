@@ -2,8 +2,6 @@
 const { t } = useI18n()
 const props = defineProps({
   images: { type: Array, required: true }, // [{ src, alt }]
-  // Plain <img> for uploaded photos, which the image optimizer does not serve.
-  plain: { type: Boolean, default: false },
 })
 const index = defineModel('index', { type: Number, default: -1 })
 const open = computed(() => index.value >= 0)
@@ -38,8 +36,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
       <button v-if="images.length > 1" type="button" class="absolute left-2 p-3 text-white sm:left-6" :aria-label="t('sistem.prev')" @click="step(-1)">
         <UIcon name="i-lucide-chevron-left" class="size-9" />
       </button>
-      <img v-if="plain" :src="current.src" :alt="current.alt" class="max-h-[85vh] max-w-[90vw] rounded-md object-contain">
-      <NuxtImg v-else :src="current.src" :alt="current.alt" class="max-h-[85vh] max-w-[90vw] rounded-md object-contain" sizes="xs:90vw sm:90vw md:90vw lg:90vw xl:90vw" format="webp" />
+      <img :src="current.src" :alt="current.alt" class="max-h-[85vh] max-w-[90vw] rounded-md object-contain">
       <button v-if="images.length > 1" type="button" class="absolute right-2 p-3 text-white sm:right-6" :aria-label="t('sistem.next')" @click="step(1)">
         <UIcon name="i-lucide-chevron-right" class="size-9" />
       </button>

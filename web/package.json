@@ -8,13 +8,13 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "pdf": "node scripts/print-pdf.mjs"
+    "pdf": "node scripts/print-pdf.mjs",
+    "images": "node scripts/static-images.mjs"
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.10.0",
     "@grpc/proto-loader": "^0.7.13",
     "@iconify-json/lucide": "^1.2.121",
-    "@nuxt/image": "^2.2.1",
     "@nuxt/ui": "^4.13.0",
     "@nuxtjs/i18n": "^10.6.0",
     "nuxt": "^4.6.4",

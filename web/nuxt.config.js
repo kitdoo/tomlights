@@ -46,7 +46,7 @@ export default defineNuxtConfig({
     },
   },
 
-  modules: ['@nuxt/ui', '@nuxt/image', '@nuxtjs/i18n'],
+  modules: ['@nuxt/ui', '@nuxtjs/i18n'],
 
   // The site and the admin are light only: without this, a visitor whose
   // system is in dark mode got Nuxt UI's dark surfaces (e.g. a black select
@@ -56,12 +56,6 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
 
   components: [{ path: '~/components', pathPrefix: false }],
-
-  // Static images under public/ go through ipx (WebP, resized); uploaded
-  // product images are served as-is from /uploads/** (see server/routes).
-  image: {
-    quality: 80,
-  },
 
   i18n: {
     locales: [{ code: 'sr', language: 'sr-Latn-RS', file: 'sr.json' }],

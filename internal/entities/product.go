@@ -303,7 +303,8 @@ type ProductsList struct {
 	SearchQuery       *string `normalize:"trim,nil_on_empty"`
 	CreatedAt         *PeriodFilter
 	FamilyIDs         []string
-	FamilyHeadsOnly   bool // one row per family plus standalone products
+	SKUs              []string // exact SKUs (inquiry emails)
+	FamilyHeadsOnly   bool     // one row per family plus standalone products
 	Sort              ProductsListSort
 	Pagination        ListPagination
 	IncludeTotalCount bool

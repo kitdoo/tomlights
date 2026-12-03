@@ -299,6 +299,6 @@ useHead({
       </div>
     </main>
     <SiteFooter />
-    <ImageLightbox v-model:index="lightbox" :images="lightboxImages" plain />
+    <ImageLightbox v-model:index="lightbox" :images="lightboxImages" />
   </div>
 </template>

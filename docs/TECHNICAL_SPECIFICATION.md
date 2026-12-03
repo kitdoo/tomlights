@@ -211,7 +211,11 @@ Bottom line: a discreet admin login link on the left, "© 2026 Tom Studio
 - SSR; `/` cached with SWR 300 s.
 - Title, meta description, Open Graph image, `Product` JSON-LD for
   published products.
-- WebP via `@nuxt/image`, lazy below the fold, hero image preloaded.
+- Static photos (`public/images`) are pre-scaled to WebP once (`npm run
+  images` → `<name>-<w>.webp`, committed) and served as plain files with a
+  `srcset`: the server never re-encodes them per visitor. Uploaded product
+  photos are scaled on demand by `/img/:w/:file` and cached in memory. Lazy
+  below the fold; the hero image is preloaded with `fetchpriority=high`.
 
 ---
 
@@ -469,6 +473,7 @@ service via a narrow interface declared on the consumer side:
 | OrdersService | `orders` | `ProductGetter` (ProductsService), `PriceResolver` (PricesService) |
 | CatalogService | — | `ProductsLister` (ProductsService), `PriceResolver` (PricesService) |
 | FaqService | `faqs` | — |
+| InquiryService | — | `ProductsLister` (ProductsService): the email names each requested SKU (name · variant · voltage, SKU below) |
 | ReportsService | — | OrdersService, CatalogService; product photos from the uploads directory |
 | AuthService | — | credentials passed in by `internal/fx` |
 

@@ -11,9 +11,12 @@ type Inquiry struct {
 	Items   []InquiryItem
 }
 
-// InquiryItem is one product row: the SKU and a free-text quantity
-// ("20 m", "10 kom."); Quantity may be empty.
+// InquiryMaxQuantity bounds InquiryItem.Quantity (proto validates the same).
+const InquiryMaxQuantity = 5000
+
+// InquiryItem is one product row: the SKU and the number of pieces,
+// 1–InquiryMaxQuantity.
 type InquiryItem struct {
 	SKU      string `normalize:"trim"`
-	Quantity string `normalize:"trim"`
+	Quantity int32
 }

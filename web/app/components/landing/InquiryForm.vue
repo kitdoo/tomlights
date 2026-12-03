@@ -18,6 +18,7 @@ const error = ref('')
 
 const anchor = INQUIRY_ANCHOR
 const canAdd = computed(() => rows.value.length < INQUIRY_MAX_ITEMS)
+const maxQuantity = INQUIRY_MAX_QUANTITY
 
 // After the picker: focus the first added row's quantity.
 function onPicked(added) {
@@ -94,7 +95,6 @@ async function send(event) {
 
         <fieldset class="mt-4">
           <legend class="text-sm font-medium text-ink">{{ t('inquiry.products') }} <span class="text-red-600" aria-hidden="true">*</span></legend>
-          <p class="mt-1 text-sm text-muted">{{ t('inquiry.productsHint') }}</p>
           <ul v-if="rows.length" class="mt-3 divide-y divide-line border-y border-line">
             <li v-for="(row, i) in rows" :key="row.id" class="flex flex-wrap items-start gap-3 py-2 sm:flex-nowrap">
               <img :src="imageSrc(row.product?.image, 160)" alt="" class="size-16 shrink-0 rounded-md bg-subtle object-cover" loading="lazy">
@@ -108,16 +108,22 @@ async function send(event) {
               </div>
               <!-- Quantity and remove share a line, also on phones. -->
               <div class="flex w-full items-start gap-2 sm:w-auto sm:shrink-0">
-                <UFormField :name="`items.${i}.quantity`" class="min-w-0 flex-1 sm:w-52 sm:flex-none">
-                  <UInput
-                    v-model="row.quantity"
-                    class="w-full"
-                    :placeholder="t('inquiry.quantityPlaceholder')"
-                    :aria-label="t('inquiry.quantityLabel', { n: i + 1 })"
-                    :data-qty-row="row.id"
-                    autocomplete="off"
-                    maxlength="40"
-                  />
+                <UFormField :name="`items.${i}.quantity`" class="min-w-0 flex-1 sm:w-40 sm:flex-none">
+                  <div class="flex items-center gap-2">
+                    <UInputNumber
+                      v-model="row.quantity"
+                      class="w-full"
+                      :min="1"
+                      :max="maxQuantity"
+                      :step="1"
+                      color="neutral"
+                      :increment="{ color: 'neutral', variant: 'link' }"
+                      :decrement="{ color: 'neutral', variant: 'link' }"
+                      :aria-label="t('inquiry.quantityLabel', { n: i + 1 })"
+                      :data-qty-row="row.id"
+                    />
+                    <span class="shrink-0 text-sm text-muted">{{ t('inquiry.pieces') }}</span>
+                  </div>
                 </UFormField>
                 <UButton
                   color="neutral"
