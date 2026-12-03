@@ -79,6 +79,7 @@ services:
       NUXT_GRPC_TIMEOUT_MS: ${NUXT_GRPC_TIMEOUT_MS:-15000}
       NUXT_BACKEND_HTTP_URL: http://tomlights-backend:9080
       NUXT_PUBLIC_SITE_URL: ${SITE_URL:-http://localhost:3000}
+      NUXT_PUBLIC_GTAG_ID: ${NUXT_PUBLIC_GTAG_ID:-}
       NUXT_COOKIE_SECURE: ${COOKIE_SECURE:-true}
       # Proxies in front that append to X-Forwarded-For (login rate limit).
       NUXT_TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-0}

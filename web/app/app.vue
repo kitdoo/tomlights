@@ -13,5 +13,6 @@ const publicSite = computed(() => !route.path.startsWith('/admin') && !route.pat
       <NuxtPage />
     </NuxtLayout>
     <InquiryDrawer v-if="publicSite" />
+    <CookieConsent v-if="publicSite" />
   </UApp>
 </template>

@@ -175,7 +175,8 @@
     "emailCopied": "Mejl je kopiran",
     "links": "Informacije",
     "about": "O sistemu",
-    "catalogPdf": "Katalog PDF"
+    "catalogPdf": "Katalog PDF",
+    "privacy": "Politika privatnosti"
   },
   "admin": {
     "title": "TOM lights administracija",
@@ -532,7 +533,7 @@
     "metaTitle": "Politika privatnosti",
     "metaDescription": "Kratko i jasno: koje podatke TOM lights dobija preko formulara za upit, gde se čuvaju i kako da ih obrišete.",
     "title": "Politika privatnosti",
-    "updated": "Poslednja izmena: 2. decembar 2026.",
+    "updated": "Poslednja izmena: 3. decembar 2026.",
     "lead": "Ukratko: podatke iz formulara koristimo samo da bismo vam odgovorili na upit. Sajt ih ne upisuje u bazu — upit stiže kao mejl u naše poštansko sanduče i tamo ostaje.",
     "sections": [
       {
@@ -544,7 +545,7 @@
       {
         "title": "Šta dobijamo",
         "paragraphs": [
-          "Samo ono što sami upišete u formular: ime, email, telefon, proizvode sa količinama i poruku. Sve to stiže nama kao običan mejl."
+          "Preko formulara samo ono što sami upišete: ime, email, telefon, proizvode sa količinama i poruku. Sve to stiže nama kao običan mejl."
         ]
       },
       {
@@ -556,8 +557,15 @@
       {
         "title": "Šta ne radimo",
         "paragraphs": [
-          "Podatke ne prodajemo i ne dajemo drugima, ne šaljemo reklame i ne pratimo vas: sajt nema analitiku ni reklamne kolačiće, samo tehnički neophodne. Server kratko beleži IP adrese radi zaštite od zloupotrebe i te zapise automatski briše."
+          "Podatke ne prodajemo i ne dajemo drugima, ne šaljemo reklame i sajt nema reklamne kolačiće. Server kratko beleži IP adrese radi zaštite od zloupotrebe i te zapise automatski briše."
         ]
+      },
+      {
+        "title": "Analitika",
+        "paragraphs": [
+          "Ako to prihvatite, sajt koristi Google Analytics (Google) za statistiku poseta. Podaci se mogu prenositi u SAD i čuvaju se najduže dva meseca. Saglasnost možete da povučete u svakom trenutku dugmetom ispod."
+        ],
+        "button": "Povuci saglasnost"
       },
       {
         "title": "Vaša prava",
@@ -847,5 +855,12 @@
         "Rok isporuke: do 5 radnih dana za robu na stanju, 4–6 nedelja za robu po porudžbini."
       ]
     }
+  },
+  "consent": {
+    "label": "Saglasnost za analitiku",
+    "text": "Sajt koristi analitičke kolačiće.",
+    "more": "Politika privatnosti",
+    "accept": "Prihvatam",
+    "decline": "Odbijam"
   }
 }

@@ -22,7 +22,14 @@ const sections = computed(() => tm('privacy.sections').map((s) => ({
   title: rt(s.title),
   paragraphs: (s.paragraphs || []).map((p) => rt(p, params)),
   items: (s.items || []).map((i) => ({ term: rt(i.term), text: rt(i.text, params) })),
+  // The section that has it ("Analitika") gets the withdraw-consent button.
+  button: s.button ? rt(s.button) : '',
 })))
+
+// Withdrawing the analytics consent: deletes the GA cookies, reloads and
+// the consent banner asks again. Only active once consent was given.
+const analytics = useAnalyticsConsent()
+onMounted(analytics.init)
 </script>
 
 <template>
@@ -44,6 +51,15 @@ const sections = computed(() => tm('privacy.sections').map((s) => ({
                 <dd class="leading-relaxed text-ink/85">{{ item.text }}</dd>
               </div>
             </dl>
+            <UButton
+              v-if="s.button && analytics.enabled"
+              class="mt-5"
+              color="neutral"
+              variant="outline"
+              :label="s.button"
+              :disabled="analytics.choice.value !== 'granted'"
+              @click="analytics.reset"
+            />
           </section>
         </article>
       </div>

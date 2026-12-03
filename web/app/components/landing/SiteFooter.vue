@@ -28,7 +28,9 @@ function toTop(event) {
         </a>
       </div>
 
-      <nav :aria-label="t('footer.links')">
+      <!-- Desktop: as tall as the contacts column, so the privacy link sits on
+           the line of the last contact (Instagram). -->
+      <nav :aria-label="t('footer.links')" class="flex flex-col md:h-24 md:justify-between">
         <ul class="space-y-3">
           <li><NuxtLink to="/o-sistemu" class="transition-colors hover:text-white/70">{{ t('footer.about') }}</NuxtLink></li>
           <li>
@@ -37,6 +39,7 @@ function toTop(event) {
             </a>
           </li>
         </ul>
+        <NuxtLink to="/politika-privatnosti" class="mt-3 text-sm text-white/70 transition-colors hover:text-white md:mt-0">{{ t('footer.privacy') }}</NuxtLink>
       </nav>
 
       <div>

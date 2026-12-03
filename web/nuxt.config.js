@@ -46,7 +46,17 @@ export default defineNuxtConfig({
     },
   },
 
-  modules: ['@nuxt/ui', '@nuxtjs/i18n'],
+  modules: ['@nuxt/ui', '@nuxtjs/i18n', 'nuxt-gtag'],
+
+  // Google Analytics 4. The ID is public.gtag.id, filled at container start
+  // from NUXT_PUBLIC_GTAG_ID; an empty ID means no analytics and no consent
+  // banner. `enabled` stays true: it is read once at build time, when the
+  // Docker image has no ID yet. initMode 'manual': gtag.js loads only after
+  // the visitor accepts in CookieConsent.vue (useAnalyticsConsent).
+  gtag: {
+    enabled: true,
+    initMode: 'manual',
+  },
 
   // The site and the admin are light only: without this, a visitor whose
   // system is in dark mode got Nuxt UI's dark surfaces (e.g. a black select
