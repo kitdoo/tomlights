@@ -12,7 +12,7 @@ export const contacts = {
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Veselina+Masle%C5%A1e+56%2C+Novi+Sad%2C+Srbija',
   email: 'info@tom.archi',
   website: 'lights.tom.archi',
-  phone: '+381 61 637 9019',
+  phone: '+381 65 563 2551',
   instagramHandle: 'tomlights_rs',
   instagramUrl: 'https://www.instagram.com/tomlights_rs/',
 }

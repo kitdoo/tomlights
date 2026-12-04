@@ -51,7 +51,7 @@ var SiteContacts = Contacts{
 	Address:   "Veselina Masleše 56, Novi Sad",
 	Email:     "info@tom.archi",
 	Website:   "lights.tom.archi",
-	Phone:     "+381 61 637 9019",
+	Phone:     "+381 65 563 2551",
 	Instagram: "tomlights_rs",
 }
 
